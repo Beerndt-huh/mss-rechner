@@ -1,0 +1,9 @@
+{
+  "name": "mss-rechner",
+  "private": true,
+  "type": "module",
+  "description": "Abi-Rechner für die Mainzer Studienstufe (Rheinland-Pfalz, G9)",
+  "scripts": {
+    "test": "node --test"
+  }
+}

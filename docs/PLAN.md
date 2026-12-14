@@ -1,0 +1,37 @@
+# Plan: MSS-Rechner
+
+Web-App (läuft auf iPhone und Android im Browser und lässt sich auf den Homescreen legen) plus eine
+Android-APK mit derselben Seite. Rechnet Halbjahresschnitte, Block I, Block II und den Abischnitt für die
+Mainzer Studienstufe (Rheinland-Pfalz, G9, Abitur ab 2027). Daten bleiben auf dem Gerät, kein Konto.
+
+Technik: HTML, CSS und JavaScript-Module ohne Build-Schritt und ohne Abhängigkeiten. Tests mit `node --test`.
+Hosting: GitHub Pages. APK: dünne Android-WebView-Hülle, gebaut in GitHub Actions.
+
+## Phasen
+
+| Phase | Inhalt | Stand |
+|---|---|---|
+| 0 | Regeln festzurren, Quellen und Annahmen in [REGELN.md](REGELN.md) | erledigt |
+| 1 | Rechenkern `src/core`: Block I mit automatischer Kurswahl, Block II, Abinote, Halbjahresschnitte, Einzelnoten; Tests mit den Beispielen der Broschüre | erledigt |
+| 2 | Web-App-Gerüst: Einrichtung (Fächer, LF/GF, Prüfungsfächer 1–5, Facharbeit, BLL), Halbjahrespunkte eintragen, Speichern auf dem Gerät, offline (Service Worker), Homescreen-Symbol, GitHub Pages | offen |
+| 3 | Einzelnoten je Fach und Halbjahr (Kursarbeiten, andere Leistungen); daraus geschätzte Halbjahrespunkte, durch die echten Zeugnispunkte ersetzbar | offen |
+| 4 | Auswertung: Halbjahresschnitte (Umschalter alle / nur eingebrachte Kurse), Block-I-Tabelle mit Pflicht / gewählt / nicht eingebracht, Block II, Abischnitt Schritt für Schritt erklärt, Warnungen | offen |
+| 5 | Prognose: fehlende Noten schätzen, Zielrechner („Was brauche ich in den Prüfungen für 2,0?“) | offen |
+| 6 | Android-APK: WebView-Hülle, Signierschlüssel außerhalb des Repos, Release bei jedem Push auf main | offen |
+| 7 | Datensicherung (Export/Import als Datei), Test auf echten Geräten, Version 1.0 | offen |
+
+Die Phasen 2–4 haben Vorrang: Die schriftlichen Prüfungen liegen am Anfang von 2027.
+
+## Entscheidungen
+
+- Für andere nutzbar, ohne App Store: deshalb Web-App plus APK statt nativer iOS-App.
+- Nur G9 und nur die Regeln ab Abitur 2027.
+- Kurswahl automatisch; das 4. und 5. Prüfungsfach gibt man an, deren Kurse sind dann alle Pflicht.
+- Halbjahresschnitt wahlweise über alle belegten oder nur über die eingebrachten Kurse.
+- Name: MSS-Rechner. Eigenes Design, kein Nachbau einer anderen App.
+
+## Datenmodell des Rechenkerns
+
+Ein Fach: `{ id, name, area, level: 'LF'|'GF', examNo, mandatoryHours, newLanguage, singleOnly, courses: [q1..q4] }`,
+Kurspunkte 0–15 oder `null` für „nicht belegt“. Noch nicht benotete Kurse füllt die Oberfläche vor der
+Rechnung mit einer Schätzung (Phase 5) und markiert sie.
