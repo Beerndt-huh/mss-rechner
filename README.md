@@ -2,6 +2,8 @@
 
 Abi-Rechner für die Mainzer Studienstufe in Rheinland-Pfalz (G9, Abitur ab 2027).
 
+**Zur App:** <https://beerndt-huh.github.io/mss-rechner/> (mit Beispieldaten: <https://beerndt-huh.github.io/mss-rechner/?demo>)
+
 - Schnitt je Halbjahr der Qualifikationsphase (11/2, 12/1, 12/2, 13), über alle oder nur die eingebrachten Kurse
 - Block I mit automatischer Wahl der besten 36 Kurse unter allen Pflichtregeln
 - Block II mit schriftlichen und mündlichen Prüfungen, BLL und Facharbeit
@@ -15,3 +17,5 @@ Die Regeln und ihre Quellen stehen in [docs/REGELN.md](docs/REGELN.md), der Stan
 ## Entwickeln
 
 Kein Build-Schritt, keine Abhängigkeiten. Tests: `node --test` (Node 22 oder neuer).
+Zum Ausprobieren reicht ein beliebiger statischer Webserver im Projektordner.
+Jeder Push auf `main` testet und veröffentlicht die Seite über GitHub Pages.

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>MSS-Rechner</title>
+  <meta name="description" content="Abi-Rechner für die Mainzer Studienstufe in Rheinland-Pfalz: Halbjahresschnitte, Block I, Block II und Abischnitt.">
+  <meta name="theme-color" content="#f4f6f6" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#101415" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="MSS-Rechner">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <h1>MSS-Rechner</h1>
+  </header>
+  <div id="banner" class="banner" hidden></div>
+  <main id="view">
+    <noscript><p class="card">Der MSS-Rechner braucht JavaScript.</p></noscript>
+  </main>
+  <nav id="tabs" class="tabs" aria-label="Bereiche"></nav>
+  <script type="module" src="src/app/main.js"></script>
+</body>
+</html>

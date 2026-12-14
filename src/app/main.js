@@ -1,0 +1,48 @@
+import { h, icon } from './dom.js';
+import { subscribe, demo, askPersistence } from './store.js';
+import { renderSubjects } from './views/subjects.js';
+import { renderGrades } from './views/grades.js';
+import { renderResults } from './views/results.js';
+
+const TABS = [
+  { id: 'faecher', label: 'Fächer', icon: 'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01', render: renderSubjects },
+  { id: 'noten', label: 'Noten', icon: 'M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4', render: renderGrades },
+  { id: 'ergebnis', label: 'Ergebnis', icon: 'M5 20v-8M12 20V5M19 20v-5', render: renderResults },
+];
+
+const view = document.getElementById('view');
+const nav = document.getElementById('tabs');
+const banner = document.getElementById('banner');
+
+function currentTab() {
+  const id = location.hash.slice(1);
+  return TABS.find((t) => t.id === id) ?? TABS[0];
+}
+
+function render() {
+  const tab = currentTab();
+  const y = window.scrollY;
+  view.replaceChildren(tab.render());
+  window.scrollTo(0, y);
+  nav.replaceChildren(...TABS.map((t) => h('a', {
+    href: `#${t.id}`, class: t === tab ? 'on' : '', 'aria-current': t === tab ? 'page' : null,
+  }, icon(t.icon), h('span', null, t.label))));
+  document.title = `${tab.label} · MSS-Rechner`;
+}
+
+if (demo) {
+  banner.hidden = false;
+  banner.replaceChildren(
+    h('span', null, 'Beispiel aus der MSS-Broschüre. Änderungen werden nicht gespeichert.'),
+    h('a', { href: './' }, 'Zu meinen Daten'),
+  );
+}
+
+window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
+subscribe(render);
+render();
+askPersistence();
+
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}

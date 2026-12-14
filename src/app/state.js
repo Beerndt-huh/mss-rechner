@@ -1,0 +1,153 @@
+// Zustand der App: reine Funktionen ohne DOM und ohne Speicher, damit sie testbar sind.
+//
+// state = {
+//   version: 1,
+//   subjects: [{ id, name, area, level: 'LF'|'GF', exam: null|4|5,
+//                outsideHours, newLanguage, singleOnly,
+//                taken: [bool x4], points: [null|0..15 x4] }],
+//   facharbeit: null | { subjectId, points },
+//   bll: null | { subjectId, points },
+//   exams: { [subjectId]: { written, oral } },   // Block II, ab Phase 4
+//   settings: { onlyCounted: false },
+// }
+
+import { AREA, LEVEL } from '../core/rules.js';
+
+export const VERSION = 1;
+
+export function emptyState() {
+  return { version: VERSION, subjects: [], facharbeit: null, bll: null, exams: {}, settings: { onlyCounted: false } };
+}
+
+export function newId() {
+  return globalThis.crypto?.randomUUID?.() ?? `s${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
+}
+
+export function makeSubject({ name, area, level = LEVEL.GF }) {
+  return {
+    id: newId(), name, area, level, exam: null,
+    outsideHours: false, newLanguage: false, singleOnly: false,
+    taken: [true, true, true, true], points: [null, null, null, null],
+  };
+}
+
+const isPoint = (p) => Number.isInteger(p) && p >= 0 && p <= 15;
+const four = (xs, fn, fallback) => [0, 1, 2, 3].map((i) => (Array.isArray(xs) ? fn(xs[i]) : fallback));
+
+/** Liest gespeicherte Daten tolerant ein; Unbekanntes oder Kaputtes wird verworfen. */
+export function normalize(raw) {
+  const s = emptyState();
+  if (!raw || typeof raw !== 'object') return s;
+  const areas = new Set(Object.values(AREA));
+  for (const x of Array.isArray(raw.subjects) ? raw.subjects : []) {
+    if (!x || typeof x.name !== 'string' || !areas.has(x.area)) continue;
+    s.subjects.push({
+      id: typeof x.id === 'string' ? x.id : newId(),
+      name: x.name.slice(0, 40),
+      area: x.area,
+      level: x.level === LEVEL.LF ? LEVEL.LF : LEVEL.GF,
+      exam: x.exam === 4 || x.exam === 5 ? x.exam : null,
+      outsideHours: !!x.outsideHours,
+      newLanguage: !!x.newLanguage,
+      singleOnly: !!x.singleOnly,
+      taken: four(x.taken, (t) => t !== false, true),
+      points: four(x.points, (p) => (isPoint(p) ? p : null), null),
+    });
+  }
+  const ids = new Set(s.subjects.map((x) => x.id));
+  const work = (w) => (w && ids.has(w.subjectId) ? { subjectId: w.subjectId, points: isPoint(w.points) ? w.points : null } : null);
+  s.facharbeit = work(raw.facharbeit);
+  s.bll = work(raw.bll);
+  if (raw.exams && typeof raw.exams === 'object') {
+    for (const [id, e] of Object.entries(raw.exams)) {
+      if (!ids.has(id) || !e) continue;
+      s.exams[id] = { written: isPoint(e.written) ? e.written : null, oral: isPoint(e.oral) ? e.oral : null };
+    }
+  }
+  s.settings.onlyCounted = !!raw.settings?.onlyCounted;
+  return s;
+}
+
+/** Leistungsfächer bekommen die Prüfungsnummern 1–3 in ihrer Reihenfolge. */
+export function examNumbers(state) {
+  const map = new Map();
+  let n = 0;
+  for (const s of state.subjects) {
+    if (s.level === LEVEL.LF && n < 3) map.set(s.id, ++n);
+    else if (s.level === LEVEL.GF && s.exam) map.set(s.id, s.exam);
+  }
+  return map;
+}
+
+/** Hinweise zur Einrichtung, die vor jeder Rechnung erfüllt sein müssen. */
+export function setupProblems(state) {
+  const problems = [];
+  const lf = state.subjects.filter((s) => s.level === LEVEL.LF).length;
+  if (lf !== 3) problems.push(`Wähle genau 3 Leistungsfächer (jetzt ${lf}).`);
+  for (const no of [4, 5]) {
+    const n = state.subjects.filter((s) => s.level === LEVEL.GF && s.exam === no).length;
+    if (n > 1) problems.push(`Das ${no}. Prüfungsfach ist mehrfach vergeben.`);
+  }
+  if (state.bll && state.subjects.some((s) => s.exam === 5)) {
+    problems.push('Die Besondere Lernleistung ersetzt das 5. Prüfungsfach. Wähle nur eins von beiden.');
+  }
+  return problems;
+}
+
+/** Ganzzahliger Fachschnitt aus den eingetragenen Punkten, halb aufgerundet. */
+function roundedMean(xs) {
+  if (!xs.length) return null;
+  const sum = xs.reduce((a, x) => a + x, 0);
+  return Math.floor((2 * sum + xs.length) / (2 * xs.length));
+}
+
+/**
+ * Wandelt den Zustand in das Profil des Rechenkerns um. Belegte Kurse ohne Punkte werden mit dem
+ * Fachschnitt geschätzt (sonst mit dem Schnitt aller Kurse) und in `estimated` vermerkt.
+ */
+export function toCoreProfile(state) {
+  const numbers = examNumbers(state);
+  const all = state.subjects.flatMap((s) => s.points.filter((p, i) => s.taken[i] && p !== null));
+  const overall = roundedMean(all);
+  const estimated = new Set();
+  const subjects = state.subjects.map((s) => {
+    const own = roundedMean(s.points.filter((p, i) => s.taken[i] && p !== null));
+    const guess = own ?? overall;
+    const courses = s.points.map((p, i) => {
+      if (!s.taken[i]) return null;
+      if (p !== null) return p;
+      estimated.add(`${s.id}:${i}`);
+      return guess;
+    });
+    return {
+      id: s.id, name: s.name, area: s.area, level: s.level,
+      examNo: numbers.get(s.id) ?? null,
+      mandatoryHours: !s.outsideHours, newLanguage: s.newLanguage, singleOnly: s.singleOnly,
+      courses,
+    };
+  });
+  const fa = state.facharbeit && state.facharbeit.points !== null ? state.facharbeit : null;
+  return { profile: { subjects, facharbeit: fa }, estimated, hasPoints: overall !== null };
+}
+
+/** Beispiel 1 aus der MSS-Broschüre, zum Ausprobieren. */
+export function demoState() {
+  const s = emptyState();
+  const add = (name, area, level, points, extra = {}) => {
+    s.subjects.push({ ...makeSubject({ name, area, level }), points, ...extra });
+  };
+  add('Englisch', AREA.LANGUAGE, LEVEL.LF, [8, 6, 10, 10]);
+  add('Deutsch', AREA.GERMAN, LEVEL.LF, [11, 8, 10, 9]);
+  add('Geschichte', AREA.SOCIAL, LEVEL.LF, [10, 6, 7, 7]);
+  add('Biologie', AREA.SCIENCE, LEVEL.GF, [5, 8, 6, 11], { exam: 4 });
+  add('Mathematik', AREA.MATH, LEVEL.GF, [8, 11, 7, 7]);
+  add('Latein', AREA.LANGUAGE, LEVEL.GF, [10, 8, 9, 11]);
+  add('Sozialkunde/Erdkunde', AREA.SOCIAL, LEVEL.GF, [5, 5, 5, 8]);
+  add('Ev. Religion', AREA.RELIGION, LEVEL.GF, [12, 10, 10, 8]);
+  add('Musik', AREA.ARTS, LEVEL.GF, [6, 7, 6, 6]);
+  add('Informatik', AREA.CS, LEVEL.GF, [3, 6, 5, 3]);
+  add('Sport', AREA.SPORT, LEVEL.GF, [13, 10, 12, 13]);
+  const deutsch = s.subjects.find((x) => x.name === 'Deutsch');
+  s.facharbeit = { subjectId: deutsch.id, points: 13 };
+  return s;
+}
