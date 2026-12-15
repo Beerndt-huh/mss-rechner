@@ -14,8 +14,28 @@ Die Daten bleiben auf deinem Gerät. Ohne Gewähr: Verbindlich ist, was die Schu
 Die Regeln und ihre Quellen stehen in [docs/REGELN.md](docs/REGELN.md), der Stand der Arbeit in
 [docs/PLAN.md](docs/PLAN.md).
 
+## Android-App
+
+Unter [Releases](https://github.com/Beerndt-huh/mss-rechner/releases/latest) liegt `mss-rechner.apk`: dieselbe
+Web-App, aber aus der APK geladen (offline, ohne Browser). Jeder Push auf `main` baut sie, testet sie im
+Emulator und veröffentlicht eine signierte Version mit höherer Versionsnummer, die sich über die alte
+installiert und die Daten behält.
+
+Der Signierschlüssel liegt außerhalb des Repos (Sicherungskopie aufheben: ohne ihn lässt sich ein Update nur
+nach dem Deinstallieren installieren, und dabei gehen die Daten verloren). CI bekommt ihn über zwei Secrets:
+
+```
+cd ~/Documents/mss-rechner-signing
+base64 -w0 release.p12 | gh secret set RELEASE_KEYSTORE_BASE64 -R Beerndt-huh/mss-rechner
+sed -n 's/^store\/key password: //p' password.txt | gh secret set RELEASE_KEYSTORE_PASSWORD -R Beerndt-huh/mss-rechner
+```
+
+Ohne die Secrets baut und testet CI trotzdem alles, veröffentlicht aber keine APK (mit Warnung).
+Danach eine Version von Hand anstoßen: `gh workflow run Android -R Beerndt-huh/mss-rechner --ref main`.
+
 ## Entwickeln
 
 Kein Build-Schritt, keine Abhängigkeiten. Tests: `node --test` (Node 22 oder neuer).
 Zum Ausprobieren reicht ein beliebiger statischer Webserver im Projektordner.
 Jeder Push auf `main` testet und veröffentlicht die Seite über GitHub Pages.
+Die Android-Hülle liegt in `android/` (Kotlin, ein WebView); gebaut wird sie nur in GitHub Actions.

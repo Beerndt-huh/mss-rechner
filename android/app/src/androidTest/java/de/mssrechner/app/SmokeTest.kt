@@ -49,6 +49,7 @@ class SmokeTest {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             // vier Reiter und die Brücke zur App
             assertEquals("\"4|object\"", scenario.waitFor("document.querySelectorAll('.tabs a').length + '|' + typeof window.MssAndroid", "\"4|object\""))
+            Thread.sleep(1000)
             screenshot("1-start.png")
 
             // Beispiel: der Rechenkern läuft im WebView und kommt auf 2,7

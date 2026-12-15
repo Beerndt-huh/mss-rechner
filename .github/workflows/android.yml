@@ -74,10 +74,10 @@ jobs:
             android/screenshots/
             android/app/build/reports/androidTests/
 
-  # Nur main: signierte APK als GitHub-Release (Releases → latest → mss-rechner.apk)
+  # Nur main (Push oder von Hand gestartet): signierte APK als GitHub-Release (Releases → latest → mss-rechner.apk)
   release:
     needs: [build, smoke]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write

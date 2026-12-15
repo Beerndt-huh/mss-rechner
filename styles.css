@@ -79,11 +79,12 @@ main { max-width: 640px; margin: 0 auto; padding: 4px 12px; }
 .note { color: var(--muted); border-left: 3px solid var(--accent); padding-left: 10px; }
 
 .banner {
-  max-width: 640px; margin: 0 auto 8px; padding: 10px 14px;
+  max-width: 616px; margin: 0 12px 8px; padding: 10px 14px;
   display: flex; gap: 12px; justify-content: space-between; align-items: center;
   background: var(--accent-soft); border-radius: 12px; font-size: 0.875rem;
 }
 .banner[hidden] { display: none; }
+@media (min-width: 640px) { .banner { margin: 0 auto 8px; } }
 .banner a { white-space: nowrap; font-weight: 600; }
 
 /* Knöpfe und Felder */
