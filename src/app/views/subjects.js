@@ -3,6 +3,7 @@ import { state, update } from '../store.js';
 import { CATALOG, findInCatalog, AREA_LABEL } from '../catalog.js';
 import { makeSubject, examNumbers, setupProblems } from '../state.js';
 import { checklist } from '../evaluate.js';
+import { inAndroidApp } from './more.js';
 import { AREA, LEVEL, SEMESTERS } from '../../core/rules.js';
 
 let openId = null;
@@ -34,7 +35,7 @@ function welcome() {
       + 'der Halbjahre, deine Punkte in Block I und deinen Abischnitt.'),
     h('p', { class: 'muted' }, 'Für die Mainzer Studienstufe in Rheinland-Pfalz (G9, Abitur ab 2027). '
       + 'Deine Daten bleiben auf diesem Gerät.'),
-    h('p', { class: 'small' }, h('strong', null, 'Tipp: '), 'Leg den Rechner auf deinen Home-Bildschirm '
+    inAndroidApp() ? null : h('p', { class: 'small' }, h('strong', null, 'Tipp: '), 'Leg den Rechner auf deinen Home-Bildschirm '
       + '(iPhone: Teilen → „Zum Home-Bildschirm“, Android: Menü → „App installieren“). Dann läuft er offline, '
       + 'und der Browser löscht deine Daten nicht.'),
     h('a', { class: 'button secondary', href: '?demo' }, 'Beispiel ansehen'),

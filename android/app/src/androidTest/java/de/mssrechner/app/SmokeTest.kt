@@ -61,12 +61,11 @@ class SmokeTest {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             // vier Reiter und die Brücke zur App
             assertEquals("\"4|object\"", scenario.waitFor("document.querySelectorAll('.tabs a').length + '|' + typeof window.MssAndroid", "\"4|object\""))
+            // Der Emulator zeichnet das erste Bild langsam; vorher wäre der Screenshot leer.
+            Thread.sleep(4000)
             note("start", scenario.js(STATE))
-            Thread.sleep(1000)
-            screenshot("1a-start-1s.png")
-            Thread.sleep(3000)
-            note("start+4s", scenario.js(STATE))
-            screenshot("1b-start-4s.png")
+            screenshot("1-start.png")
+            assertEquals("\"false\"", scenario.js("String(document.querySelector('.hero').textContent.includes('Home-Bildschirm'))"))
             assertEquals("\"true\"", scenario.waitFor("String(!!document.querySelector('.hero'))", "\"true\""))
 
             // Beispiel: der Rechenkern läuft im WebView und kommt auf 2,7
