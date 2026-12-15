@@ -66,6 +66,7 @@ jobs:
           script: |
             ./gradlew --no-daemon connectedDebugAndroidTest -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true
             mkdir -p screenshots && adb pull /sdcard/Android/data/de.mssrechner.app/files/. screenshots/ || true
+            adb shell screencap -p /sdcard/after-test.png && adb pull /sdcard/after-test.png screenshots/ || true
       - uses: actions/upload-artifact@v7
         if: always()
         with:
