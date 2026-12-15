@@ -1,6 +1,7 @@
 import { h, fmt1 } from '../dom.js';
 import { state, update } from '../store.js';
 import { evaluate } from '../evaluate.js';
+import { targetNeeds } from '../target.js';
 import { STATUS } from '../../core/blockOne.js';
 import { SEMESTERS, MAX_LOW_COURSES } from '../../core/rules.js';
 
@@ -14,6 +15,7 @@ export function renderResults() {
   }
   return h('div', { class: 'stack' },
     abiCard(r),
+    targetCard(r),
     stepsCard(r),
     semestersCard(r),
     coursesCard(r),
@@ -56,6 +58,42 @@ function abiCard(r) {
         h('span', { class: 'tick', 'aria-hidden': 'true' }, c.ok === true ? '✓' : c.ok === false ? '!' : ''),
         h('span', { class: 'sr-only' }, c.ok === true ? 'erfüllt: ' : c.ok === false ? 'nicht erfüllt: ' : 'offen: '),
         c.text))),
+  );
+}
+
+function targetCard(r) {
+  if (r.blockOne.result === null || !r.abi) return null;
+  const current = r.abi.tenths ?? 40;
+  const tenths = state.settings.target ?? Math.max(10, current - 1);
+  const t = targetNeeds(r, tenths);
+  const options = [];
+  for (let x = 10; x <= 40; x++) options.push(h('option', { value: String(x), selected: x === tenths }, fmt1(x / 10)));
+  let answer;
+  if (t.open === 0) {
+    answer = t.reached
+      ? h('p', { class: 'answer ok' }, `Mit deinen Ergebnissen hast du ${fmt1(tenths / 10)} oder besser erreicht.`)
+      : h('p', { class: 'answer' }, `Mit deinen Ergebnissen reicht es nicht für ${fmt1(tenths / 10)}.`);
+  } else if (t.points === null) {
+    answer = h('p', { class: 'answer' }, `Selbst mit 15 Punkten in allen offenen Prüfungen reicht es nicht für ${fmt1(tenths / 10)}.`);
+  } else if (t.points === 0) {
+    answer = h('p', { class: 'answer ok' }, `Das ist dir schon sicher, solange Block I so bleibt.`);
+  } else {
+    answer = h('p', { class: 'answer' }, 'Du brauchst im Schnitt ', h('strong', null, `${t.points} Punkte`),
+      ` in ${t.open === 1 ? 'der noch offenen Prüfung' : `den ${t.open} noch offenen Prüfungen`}.`);
+  }
+  return h('section', { class: 'card' },
+    h('h2', null, 'Zielrechner'),
+    h('label', { class: 'row target' },
+      h('span', null, 'Wunschnote'),
+      h('select', {
+        'aria-label': 'Wunschnote',
+        onChange: (e) => update((st) => { st.settings.target = Number(e.target.value); }),
+      }, options)),
+    answer,
+    h('p', { class: 'muted small' }, `Für ${fmt1(tenths / 10)} brauchst du ${t.needTotal} Punkte insgesamt, `
+      + `bei ${r.blockOne.result} in Block I also ${Math.max(0, t.needTwo)} in Block II.`
+      + (t.open ? ' Gerechnet mit gleich vielen Punkten in jeder offenen Prüfung.' : '')
+      + (r.estimated.size ? ` Block I enthält noch ${r.estimated.size} geschätzte ${r.estimated.size === 1 ? 'Kurs' : 'Kurse'}.` : '')),
   );
 }
 

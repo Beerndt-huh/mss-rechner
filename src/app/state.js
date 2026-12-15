@@ -9,7 +9,7 @@
 //   facharbeit: null | { subjectId, points },
 //   bll: null | { subjectId, points },
 //   exams: { [subjectId]: { written, oral } },   // Block II, ab Phase 4
-//   settings: { onlyCounted: false },
+//   settings: { onlyCounted: false, target: null|10..40 },   // target: Wunschnote in Zehnteln
 // }
 
 import { AREA, LEVEL } from '../core/rules.js';
@@ -18,7 +18,7 @@ import { estimateSemester } from '../core/singleGrades.js';
 export const VERSION = 1;
 
 export function emptyState() {
-  return { version: VERSION, subjects: [], facharbeit: null, bll: null, exams: {}, settings: { onlyCounted: false } };
+  return { version: VERSION, subjects: [], facharbeit: null, bll: null, exams: {}, settings: { onlyCounted: false, target: null } };
 }
 
 export function newId() {
@@ -74,6 +74,8 @@ export function normalize(raw) {
     }
   }
   s.settings.onlyCounted = !!raw.settings?.onlyCounted;
+  const t = raw.settings?.target;
+  s.settings.target = Number.isInteger(t) && t >= 10 && t <= 40 ? t : null;
   return s;
 }
 

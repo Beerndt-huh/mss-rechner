@@ -197,3 +197,33 @@ test('Einzelnoten werden gespeichert und geprüft geladen', () => {
   delete raw.subjects[1].details;
   assert.equal(normalize(raw).subjects[1].details.length, 4, 'ältere Daten ohne Einzelnoten');
 });
+
+test('Zielrechner: offene Prüfungen, gleichmäßiger Punktwert', async () => {
+  const { targetNeeds } = await import('../src/app/target.js');
+  const s = demoState();
+  s.exams = {};
+  const r = evaluate(s);
+  // Block I = 365. Für 2,0 (643) braucht es 278 in Block II: 4 Fächer x 5 -> 14 Punkte (280) reichen, 13 (260) nicht
+  const t = targetNeeds(r, 20);
+  assert.equal(t.needTotal, 643);
+  assert.equal(t.needTwo, 278);
+  assert.equal(t.open, 4);
+  assert.equal(t.points, 14);
+  // 4,0 braucht in Block II nur die Bestehensregeln: 2 Fächer mit 5 Punkten und 100 Punkte -> 5
+  assert.equal(targetNeeds(r, 40).points, 5);
+  assert.equal(targetNeeds(r, 10).points, null, '1,0 ist mit Block I = 365 nicht mehr erreichbar');
+});
+
+test('Zielrechner: alle Prüfungen eingetragen', async () => {
+  const { targetNeeds } = await import('../src/app/target.js');
+  const r = evaluate(demoState()); // 518 -> 2,7
+  assert.equal(targetNeeds(r, 27).reached, true);
+  assert.equal(targetNeeds(r, 26).reached, false);
+});
+
+test('Wunschnote wird gespeichert und geprüft geladen', () => {
+  const s = demoState();
+  s.settings.target = 23;
+  assert.equal(normalize(JSON.parse(JSON.stringify(s))).settings.target, 23);
+  assert.equal(normalize({ settings: { target: 99 } }).settings.target, null);
+});

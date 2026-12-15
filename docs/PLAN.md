@@ -16,7 +16,7 @@ Hosting: GitHub Pages. APK: dünne Android-WebView-Hülle, gebaut in GitHub Acti
 | 2 | Web-App-Gerüst: Einrichtung (Fächer, LF/GF, Prüfungsfächer 1–5, Facharbeit, BLL), Halbjahrespunkte eintragen, Speichern auf dem Gerät, offline (Service Worker), Homescreen-Symbol, GitHub Pages. Dazu schon: Ergebnis-Ansicht mit Halbjahresschnitten und Block I, Schätzung fehlender Punkte mit dem Fachschnitt, Beispieldaten unter `?demo` | erledigt |
 | 3 | Einzelnoten je Fach und Halbjahr (Kursarbeiten, andere Leistungen); daraus geschätzte Halbjahrespunkte, durch die echten Zeugnispunkte ersetzbar. Tipp auf ein Fach in „Noten“; neuestes Halbjahr zuerst. Reihenfolge der Schätzung: Zeugnispunkte > Einzelnoten > Fachschnitt > Schnitt aller Kurse | erledigt |
 | 4 | Auswertung: Halbjahresschnitte (Umschalter alle / nur eingebrachte Kurse), Block-I-Tabelle mit Pflicht / gewählt / nicht eingebracht, Block II, Abischnitt Schritt für Schritt erklärt, Warnungen. Prüfungsergebnisse unter „Noten“; fehlende werden mit dem Kursschnitt des Fachs geschätzt und als Prognose markiert | erledigt |
-| 5 | Prognose: fehlende Noten schätzen, Zielrechner („Was brauche ich in den Prüfungen für 2,0?“) | offen |
+| 5 | Prognose: fehlende Noten schätzen, Zielrechner („Was brauche ich in den Prüfungen für 2,0?“). Der Zielrechner sucht den kleinsten gleichen Punktwert für alle offenen Prüfungen, mit dem Block II reicht und bestanden ist (`src/app/target.js`) | erledigt |
 | 6 | Android-APK: WebView-Hülle, Signierschlüssel außerhalb des Repos, Release bei jedem Push auf main | offen |
 | 7 | Datensicherung (Export/Import als Datei), Test auf echten Geräten, Version 1.0 | offen |
 

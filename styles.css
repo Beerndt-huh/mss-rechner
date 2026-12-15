@@ -284,3 +284,9 @@ button.subject-name.link {
 .grade-chip span { color: var(--muted); font-weight: 400; }
 .small-button { padding: 8px 12px; font-size: 0.875rem; }
 .zeugnis { border-top: 1px solid var(--line); padding-top: 10px; margin-top: 4px; font-weight: 600; }
+
+/* Zielrechner */
+.target select { width: auto; min-width: 6rem; font-weight: 700; }
+.target { justify-content: space-between; }
+.answer { font-size: 1.05rem; }
+.answer.ok { color: var(--accent); font-weight: 600; }

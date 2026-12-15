@@ -20,6 +20,7 @@ const FILES = [
   './src/app/main.js',
   './src/app/state.js',
   './src/app/store.js',
+  './src/app/target.js',
   './src/app/views/grades.js',
   './src/app/views/results.js',
   './src/app/views/subjects.js',
