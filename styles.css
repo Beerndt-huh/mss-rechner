@@ -290,3 +290,9 @@ button.subject-name.link {
 .target { justify-content: space-between; }
 .answer { font-size: 1.05rem; }
 .answer.ok { color: var(--accent); font-weight: 600; }
+
+/* Mehr */
+.row.wrap { flex-wrap: wrap; }
+label.button { text-align: center; }
+.links { padding-left: 18px; margin: 8px 0; }
+.links li { margin: 4px 0; }

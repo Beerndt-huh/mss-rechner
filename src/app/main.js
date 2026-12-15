@@ -3,11 +3,13 @@ import { subscribe, demo, askPersistence } from './store.js';
 import { renderSubjects } from './views/subjects.js';
 import { renderGrades } from './views/grades.js';
 import { renderResults } from './views/results.js';
+import { renderMore, inAndroidApp } from './views/more.js';
 
 const TABS = [
   { id: 'faecher', label: 'Fächer', icon: 'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01', render: renderSubjects },
   { id: 'noten', label: 'Noten', icon: 'M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4', render: renderGrades },
   { id: 'ergebnis', label: 'Ergebnis', icon: 'M5 20v-8M12 20V5M19 20v-5', render: renderResults },
+  { id: 'mehr', label: 'Mehr', icon: 'M4 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0M11 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0M18 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0', render: renderMore },
 ];
 
 const view = document.getElementById('view');
@@ -43,6 +45,7 @@ subscribe(render);
 render();
 askPersistence();
 
-if ('serviceWorker' in navigator && location.protocol === 'https:') {
+// In der Android-App kommen die Dateien aus der APK; dort braucht es keinen Service Worker.
+if ('serviceWorker' in navigator && location.protocol === 'https:' && !inAndroidApp()) {
   navigator.serviceWorker.register('./sw.js').catch(() => {});
 }

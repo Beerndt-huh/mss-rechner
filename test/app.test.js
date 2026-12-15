@@ -227,3 +227,15 @@ test('Wunschnote wird gespeichert und geprüft geladen', () => {
   assert.equal(normalize(JSON.parse(JSON.stringify(s))).settings.target, 23);
   assert.equal(normalize({ settings: { target: 99 } }).settings.target, null);
 });
+
+test('Sicherung: speichern und wieder laden', async () => {
+  const { makeBackup, readBackup, backupFileName } = await import('../src/app/backup.js');
+  const s = demoState();
+  s.settings.target = 20;
+  assert.deepEqual(readBackup(makeBackup(s)), s);
+  assert.equal(backupFileName(new Date('2027-01-05T10:00:00Z')), 'mss-rechner-2027-01-05.json');
+  assert.deepEqual(readBackup(JSON.stringify(s)), s, 'auch der nackte Zustand');
+  assert.throws(() => readBackup('kein json'), /keine Sicherung/);
+  assert.throws(() => readBackup('{"foo": 1}'), /keine Sicherung/);
+  assert.throws(() => readBackup('{"subjects": [{"name": 1}]}'), /keine lesbaren/);
+});

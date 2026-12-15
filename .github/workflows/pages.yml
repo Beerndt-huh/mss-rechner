@@ -39,6 +39,7 @@ jobs:
           rm _site/icons/maskable.svg
           sed -i "s/mss-rechner-dev/mss-rechner-${GITHUB_SHA::12}/" _site/sw.js
           grep -q "mss-rechner-${GITHUB_SHA::12}" _site/sw.js
+          sed -i "s/'dev'/'$(date -u +%Y-%m-%d), ${GITHUB_SHA::7}'/" _site/src/app/version.js
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
