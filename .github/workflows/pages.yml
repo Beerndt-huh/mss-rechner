@@ -37,6 +37,8 @@ jobs:
           mkdir _site
           cp -r index.html styles.css sw.js manifest.webmanifest icons src _site/
           rm _site/icons/maskable.svg
+          sed -i "s/mss-rechner-dev/mss-rechner-${GITHUB_SHA::12}/" _site/sw.js
+          grep -q "mss-rechner-${GITHUB_SHA::12}" _site/sw.js
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

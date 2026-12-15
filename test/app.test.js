@@ -103,3 +103,62 @@ test('Service Worker kennt jede Datei der App', () => {
   const files = [...walk(join(root, 'src')), ...walk(join(root, 'icons')).filter((f) => !f.endsWith('maskable.svg'))];
   for (const f of files) assert.ok(sw.includes(`'./${relative(root, f)}'`), `fehlt in sw.js: ${relative(root, f)}`);
 });
+
+test('Beispiel: Block II = 153, gesamt 518, Note 2,7, keine Prognose', () => {
+  const r = evaluate(demoState());
+  assert.equal(r.blockTwo.result, 153);
+  assert.equal(r.abi.total, 518);
+  assert.equal(r.abi.grade, '2,7');
+  assert.equal(r.abi.rangeFrom, 517);
+  assert.equal(r.abi.rangeTo, 534);
+  assert.equal(r.abi.pointsToNextGrade, 17);
+  assert.equal(r.prognosis, false);
+  assert.ok(r.checks.every((c) => c.ok === true));
+});
+
+test('fehlende Prüfungen werden mit dem Kursschnitt geschätzt', () => {
+  const s = demoState();
+  s.exams = {};
+  const r = evaluate(s);
+  assert.equal(r.prognosis, true);
+  const englisch = r.exams.rows.find((x) => x.no === 1);
+  assert.equal(englisch.written, 9); // (8+6+10+10)/4 = 8,5 -> 9
+  assert.equal(englisch.oral, null, 'freiwillige mündliche Prüfung wird nicht geschätzt');
+  const bio = r.exams.rows.find((x) => x.no === 4);
+  assert.equal(bio.oral, 8); // (5+8+6+11)/4 = 7,5 -> 8
+  assert.ok(r.abi.total > 0);
+});
+
+test('5. Prüfungsfach: alles vierfach', () => {
+  const s = demoState();
+  const sk = s.subjects.find((x) => x.name === 'Sozialkunde/Erdkunde');
+  sk.exam = 5;
+  s.exams[sk.id] = { written: null, oral: 10 };
+  const r = evaluate(s);
+  assert.equal(r.blockTwo.factor, 4);
+  assert.equal(r.blockTwo.rows.length, 5);
+});
+
+test('Besondere Lernleistung als 5. Fach', () => {
+  const s = demoState();
+  s.bll = { subjectId: s.subjects[4].id, points: 12 };
+  const r = evaluate(s);
+  assert.equal(r.blockTwo.factor, 4);
+  assert.equal(r.blockTwo.rows.at(-1).value, 48);
+});
+
+test('ohne 4. Prüfungsfach kein Abischnitt, aber Block I', () => {
+  const s = demoState();
+  s.subjects.find((x) => x.name === 'Biologie').exam = null;
+  const r = evaluate(s);
+  assert.equal(r.abi, null);
+  assert.equal(r.exams.missingFourth, true);
+  assert.equal(r.blockOne.result, 365);
+});
+
+test('nicht bestanden, wenn Block II zu wenige Fächer mit 5 Punkten hat', () => {
+  const s = demoState();
+  for (const id of Object.keys(s.exams)) s.exams[id] = { written: s.exams[id].written === null ? null : 2, oral: s.exams[id].written === null ? 2 : null };
+  const r = evaluate(s);
+  assert.ok(r.checks.some((c) => c.ok === false));
+});

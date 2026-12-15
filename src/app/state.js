@@ -147,7 +147,11 @@ export function demoState() {
   add('Musik', AREA.ARTS, LEVEL.GF, [6, 7, 6, 6]);
   add('Informatik', AREA.CS, LEVEL.GF, [3, 6, 5, 3]);
   add('Sport', AREA.SPORT, LEVEL.GF, [13, 10, 12, 13]);
-  const deutsch = s.subjects.find((x) => x.name === 'Deutsch');
-  s.facharbeit = { subjectId: deutsch.id, points: 13 };
+  const by = (name) => s.subjects.find((x) => x.name === name).id;
+  s.facharbeit = { subjectId: by('Deutsch'), points: 13 };
+  s.exams[by('Englisch')] = { written: 9, oral: null };
+  s.exams[by('Deutsch')] = { written: 10, oral: null };
+  s.exams[by('Geschichte')] = { written: 3, oral: 8 };
+  s.exams[by('Biologie')] = { written: null, oral: 7 };
   return s;
 }

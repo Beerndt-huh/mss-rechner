@@ -1,8 +1,9 @@
 // Service Worker: legt alle Dateien der App ab, damit sie offline läuft.
-// Antwortet sofort aus dem Speicher und holt im Hintergrund die neue Fassung
-// (beim nächsten Öffnen ist dann das Update da).
+// Jede Veröffentlichung bekommt einen eigenen Speicher (der Pages-Workflow ersetzt „dev“ durch den
+// Commit). Ein neuer Service Worker lädt alle Dateien auf einmal; danach liefert er nur diesen
+// vollständigen Satz aus, sodass nie alte und neue Dateien gemischt werden.
 
-const CACHE = 'mss-rechner-v1';
+const CACHE = 'mss-rechner-dev';
 const FILES = [
   './',
   './index.html',
@@ -53,16 +54,9 @@ self.addEventListener('fetch', (event) => {
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
     // Seitenaufrufe (auch mit ?demo) bekommen immer die eine index.html.
-    const key = req.mode === 'navigate' ? './index.html' : req;
-    const cached = await cache.match(key, { ignoreSearch: req.mode === 'navigate' });
-    const fresh = fetch(req, { cache: 'no-cache' }).then((res) => {
-      if (res.ok && res.type === 'basic') cache.put(key, res.clone());
-      return res;
-    });
-    if (cached) {
-      event.waitUntil(fresh.catch(() => {}));
-      return cached;
-    }
-    return fresh;
+    const cached = req.mode === 'navigate'
+      ? await cache.match('./index.html')
+      : await cache.match(req, { ignoreSearch: true });
+    return cached ?? fetch(req);
   })());
 });

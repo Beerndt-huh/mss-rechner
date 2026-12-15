@@ -1,7 +1,8 @@
 import { h, fmt1 } from '../dom.js';
 import { state, update } from '../store.js';
 import { evaluate } from '../evaluate.js';
-import { MAX_LOW_COURSES } from '../../core/rules.js';
+import { STATUS } from '../../core/blockOne.js';
+import { SEMESTERS, MAX_LOW_COURSES } from '../../core/rules.js';
 
 export function renderResults() {
   const r = evaluate(state);
@@ -12,13 +13,110 @@ export function renderResults() {
       h('ul', { class: 'todo' }, r.problems.map((p) => h('li', null, p))));
   }
   return h('div', { class: 'stack' },
+    abiCard(r),
+    stepsCard(r),
     semestersCard(r),
-    blockOneCard(r),
-    h('section', { class: 'card muted-card' },
-      h('h2', null, 'Prüfungen und Abischnitt'),
-      h('p', { class: 'muted small' }, 'Block II mit deinen Prüfungsergebnissen und der Abischnitt Schritt für Schritt '
-        + 'kommen mit dem nächsten Update.')),
+    coursesCard(r),
   );
+}
+
+const names = () => new Map(state.subjects.map((s) => [s.id, s.name]));
+
+function abiCard(r) {
+  const b1 = r.blockOne;
+  if (b1.result === null) {
+    return h('section', { class: 'card' },
+      h('h2', null, 'Dein Abischnitt'),
+      h('p', null, 'Block I lässt sich so nicht erreichen:'),
+      b1.errors.map((e) => h('p', { class: 'warn' }, e)));
+  }
+  if (!r.abi) {
+    return h('section', { class: 'card' },
+      h('h2', null, 'Dein Abischnitt'),
+      h('p', { class: 'warn' }, r.exams.missingFourth
+        ? 'Wähle unter „Fächer“ dein 4. Prüfungsfach (mündlich), dann rechnet der Rechner den Abischnitt.'
+        : 'Die Prüfungsergebnisse lassen sich so nicht verrechnen.'),
+      r.blockTwo?.errors?.map((e) => h('p', { class: 'warn small' }, e)));
+  }
+  const a = r.abi;
+  const failed = r.checks.some((c) => c.ok === false);
+  return h('section', { class: 'card hero-result' },
+    h('div', { class: 'row between' },
+      h('h2', null, 'Dein Abischnitt'),
+      r.prognosis ? h('span', { class: 'badge soft', title: 'Enthält geschätzte Werte' }, 'Prognose') : null),
+    h('div', { class: 'grade' }, failed ? 'nicht bestanden' : a.grade),
+    h('p', { class: 'grade-sub' }, `${a.total} von 900 Punkten`),
+    !failed && a.pointsToNextGrade !== null
+      ? h('p', { class: 'small' }, `Noch ${a.pointsToNextGrade} ${a.pointsToNextGrade === 1 ? 'Punkt' : 'Punkte'} bis zur ${nextGrade(a.tenths)}.`)
+      : null,
+    r.prognosis ? h('p', { class: 'muted small' }, 'Noch fehlende Punkte sind geschätzt: Kurse mit deinem Fachschnitt, '
+      + 'Prüfungen mit dem Schnitt deiner Kurse im Fach. Trag echte Ergebnisse unter „Noten“ ein.') : null,
+    h('ul', { class: 'checklist compact' }, r.checks.map((c) =>
+      h('li', { class: c.ok === true ? 'done' : c.ok === false ? 'fail' : '' },
+        h('span', { class: 'tick', 'aria-hidden': 'true' }, c.ok === true ? '✓' : c.ok === false ? '!' : ''),
+        h('span', { class: 'sr-only' }, c.ok === true ? 'erfüllt: ' : c.ok === false ? 'nicht erfüllt: ' : 'offen: '),
+        c.text))),
+  );
+}
+
+function nextGrade(tenths) {
+  return (tenths - 1) === 10 ? '1,0' : fmt1((tenths - 1) / 10);
+}
+
+function stepsCard(r) {
+  const b1 = r.blockOne;
+  if (b1.result === null) return null;
+  const n = names();
+  const fa = b1.facharbeit.used;
+  const doubled = b1.doubled.map((id) => n.get(id)).join(' und ');
+  const step = (no, title, ...body) => h('li', { class: 'step' },
+    h('span', { class: 'step-no', 'aria-hidden': 'true' }, String(no)),
+    h('div', null, h('h3', null, title), body));
+
+  const steps = [
+    step(1, 'Block I: Qualifikationsphase',
+      h('p', { class: 'small' },
+        `36 Kurse werden eingebracht${fa ? `, davon ${fa === 2 ? '2 durch die Facharbeit' : '1 durch die Facharbeit'}` : ''}. `
+        + `Die Kurse in ${doubled} zählen doppelt, also 44 Ergebnisse.`),
+      h('p', { class: 'formula' }, `${b1.points} · 40/44 = `, h('strong', null, `${b1.result}`), ' Punkte')),
+  ];
+  if (r.blockTwo) steps.push(step(2, 'Block II: Abiturprüfung', blockTwoTable(r)));
+  if (r.abi) {
+    const a = r.abi;
+    steps.push(step(3, 'Gesamt und Note',
+      h('p', { class: 'formula' }, `${b1.result} + ${r.blockTwo.result} = `, h('strong', null, `${a.total}`), ' Punkte'),
+      a.tenths !== null
+        ? h('p', { class: 'small' }, `Laut Tabelle der KMK gilt ${a.rangeFrom}–${a.rangeTo} Punkte = Note `, h('strong', null, a.grade), '.')
+        : h('p', { class: 'warn small' }, 'Unter 300 Punkten ist das Abitur nicht bestanden.')));
+  }
+  return h('section', { class: 'card' },
+    h('h2', null, 'So entsteht dein Schnitt'),
+    h('ol', { class: 'steps' }, steps));
+}
+
+function blockTwoTable(r) {
+  const b2 = r.blockTwo;
+  const rows = b2.rows.map((row) => {
+    const src = row.bll ? r.exams.bll : r.exams.rows.find((x) => x.no === row.no);
+    const cell = (v, est) => h('td', { class: `num${est ? ' est' : ''}` }, v === null || v === undefined ? '–' : String(v));
+    return h('tr', null,
+      h('th', { scope: 'row' }, `${row.no}. `, row.bll ? `BLL ${src.name}` : src.name),
+      cell(row.bll ? null : row.written, src.estimated?.written),
+      cell(row.bll ? src.points : row.oral, row.bll ? src.estimated : src.estimated?.oral),
+      h('td', { class: 'num strong' }, row.value ?? '–'));
+  });
+  return [
+    h('p', { class: 'small' }, `${b2.rows.length} Prüfungsfächer: jedes zählt ${b2.factor}-fach. `
+      + 'Schriftlich und mündlich im selben Fach zählen 2 : 1.'),
+    h('table', { class: 'exams' },
+      h('thead', null, h('tr', null,
+        h('th', { scope: 'col' }, 'Fach'), h('th', { scope: 'col' }, 'schriftl.'),
+        h('th', { scope: 'col' }, 'mündl.'), h('th', { scope: 'col' }, `· ${b2.factor}`))),
+      h('tbody', null, rows),
+      h('tfoot', null, h('tr', null, h('th', { scope: 'row', colspan: '3' }, 'Block II'),
+        h('td', { class: 'num strong' }, b2.result ?? '–')))),
+    r.exams.anyEstimated ? h('p', { class: 'legend small' }, h('span', { class: 'est' }, '7'), ' = geschätzt') : null,
+  ];
 }
 
 function semestersCard(r) {
@@ -40,37 +138,46 @@ function semestersCard(r) {
         h('td', { class: 'num strong' }, fmt1(s.average)),
         h('td', { class: 'num' }, s.grade === null ? '–' : fmt1(Math.max(1, s.grade))),
         h('td', { class: 'num muted' }, s.courses || '–'))))),
-    h('p', { class: 'muted small' }, 'Nur eingetragene Punkte zählen, keine Schätzungen. '
-      + 'Note: (17 − Punkte) / 3.'),
+    h('p', { class: 'muted small' }, 'Nur eingetragene Punkte zählen, keine Schätzungen. Note = (17 − Punkte) / 3.'),
   );
 }
 
-function blockOneCard(r) {
-  const b = r.blockOne;
-  const names = new Map(state.subjects.map((s) => [s.id, s.name]));
-  const estimated = r.estimated.size;
-  if (b.result === null) {
-    return h('section', { class: 'card' },
-      h('h2', null, 'Block I'),
-      b.errors.map((e) => h('p', { class: 'warn' }, e)));
-  }
-  const fa = b.facharbeit.used;
-  return h('section', { class: 'card' },
-    h('h2', null, 'Block I'),
-    h('div', { class: 'big' },
-      h('span', { class: 'big-number' }, String(b.result)),
-      h('span', { class: 'big-of' }, 'von 600')),
-    h('div', { class: 'meter', role: 'img', 'aria-label': `${b.result} von 600 Punkten` },
-      h('span', { style: `width:${(b.result / 600) * 100}%` }),
-      h('i', { style: `left:${(200 / 600) * 100}%`, title: 'Mindestens 200' })),
-    h('dl', { class: 'facts' },
-      h('dt', null, 'Punktsumme P'), h('dd', null, `${b.points} · 40/44 = ${b.result}`),
-      h('dt', null, 'Doppelt zählen'), h('dd', null, b.doubled.map((id) => names.get(id)).join(' und ')),
-      h('dt', null, 'Unterkurse'), h('dd', null, `${b.lowCount} von höchstens ${MAX_LOW_COURSES}`),
-      fa ? [h('dt', null, 'Facharbeit'), h('dd', null, fa === 2 ? 'doppelt (statt 2 Kursen)' : 'einfach (statt 1 Kurs)')] : null,
-    ),
-    estimated ? h('p', { class: 'note small' },
-      `${estimated} ${estimated === 1 ? 'Kurs hat' : 'Kurse haben'} noch keine Punkte und ${estimated === 1 ? 'ist' : 'sind'} mit deinem Fachschnitt geschätzt.`) : null,
-    [...b.warnings, ...b.errors].map((w) => h('p', { class: 'warn small' }, w)),
+function coursesCard(r) {
+  const b1 = r.blockOne;
+  if (b1.result === null) return null;
+  const doubled = new Set(b1.doubled);
+  const label = { [STATUS.REQUIRED]: 'Pflicht', [STATUS.CHOSEN]: 'gewählt', [STATUS.OUT]: 'nicht eingebracht' };
+  const rows = r.profile.subjects.map((s) => h('tr', null,
+    h('th', { scope: 'row' },
+      h('span', { class: 'subject-name' }, s.name),
+      doubled.has(s.id) ? h('span', { class: 'badge lf' }, '× 2') : null),
+    s.courses.map((p, i) => {
+      const st = b1.selection[s.id]?.[i];
+      if (st === null || st === undefined) return h('td', { class: 'off' }, '–');
+      const est = r.estimated.has(`${s.id}:${i}`);
+      return h('td', null, h('span', {
+        class: `course ${st}${est ? ' est' : ''}`,
+        title: `${SEMESTERS[i]}: ${label[st]}${est ? ', geschätzt' : ''}`,
+      }, String(p)));
+    })));
+  const fa = b1.facharbeit;
+  return h('section', { class: 'card flush' },
+    h('div', { class: 'card-pad' },
+      h('h2', null, 'Eingebrachte Kurse'),
+      h('p', { class: 'muted small' }, 'Der Rechner wählt die 36 Kurse so, dass Block I am höchsten wird.')),
+    h('div', { class: 'scroll' }, h('table', { class: 'grades courses' },
+      h('thead', null, h('tr', null, h('th', { scope: 'col' }, 'Fach'), SEMESTERS.map((x) => h('th', { scope: 'col' }, x)))),
+      h('tbody', null, rows,
+        fa.used ? h('tr', null, h('th', { scope: 'row' }, 'Facharbeit',
+          h('span', { class: 'badge lf' }, fa.used === 2 ? '× 2' : '× 1')),
+        h('td', { colspan: '4' }, h('span', { class: 'course pflicht' }, String(fa.points)))) : null))),
+    h('div', { class: 'card-pad legend small' },
+      h('span', null, h('span', { class: 'course pflicht' }, '9'), ' Pflicht'),
+      h('span', null, h('span', { class: 'course gewaehlt' }, '9'), ' frei gewählt'),
+      h('span', null, h('span', { class: 'course nicht' }, '9'), ' nicht eingebracht'),
+      r.estimated.size ? h('span', null, h('span', { class: 'course gewaehlt est' }, '9'), ' geschätzt') : null),
+    h('dl', { class: 'facts card-pad' },
+      h('dt', null, 'Unterkurse'), h('dd', null, `${b1.lowCount} von höchstens ${MAX_LOW_COURSES}`)),
+    b1.warnings.length ? h('div', { class: 'card-pad' }, b1.warnings.map((w) => h('p', { class: 'warn small' }, w))) : null,
   );
 }

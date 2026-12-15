@@ -15,7 +15,7 @@ Hosting: GitHub Pages. APK: dünne Android-WebView-Hülle, gebaut in GitHub Acti
 | 1 | Rechenkern `src/core`: Block I mit automatischer Kurswahl, Block II, Abinote, Halbjahresschnitte, Einzelnoten; Tests mit den Beispielen der Broschüre | erledigt |
 | 2 | Web-App-Gerüst: Einrichtung (Fächer, LF/GF, Prüfungsfächer 1–5, Facharbeit, BLL), Halbjahrespunkte eintragen, Speichern auf dem Gerät, offline (Service Worker), Homescreen-Symbol, GitHub Pages. Dazu schon: Ergebnis-Ansicht mit Halbjahresschnitten und Block I, Schätzung fehlender Punkte mit dem Fachschnitt, Beispieldaten unter `?demo` | erledigt |
 | 3 | Einzelnoten je Fach und Halbjahr (Kursarbeiten, andere Leistungen); daraus geschätzte Halbjahrespunkte, durch die echten Zeugnispunkte ersetzbar | offen |
-| 4 | Auswertung: Halbjahresschnitte (Umschalter alle / nur eingebrachte Kurse), Block-I-Tabelle mit Pflicht / gewählt / nicht eingebracht, Block II, Abischnitt Schritt für Schritt erklärt, Warnungen | offen |
+| 4 | Auswertung: Halbjahresschnitte (Umschalter alle / nur eingebrachte Kurse), Block-I-Tabelle mit Pflicht / gewählt / nicht eingebracht, Block II, Abischnitt Schritt für Schritt erklärt, Warnungen. Prüfungsergebnisse unter „Noten“; fehlende werden mit dem Kursschnitt des Fachs geschätzt und als Prognose markiert | erledigt |
 | 5 | Prognose: fehlende Noten schätzen, Zielrechner („Was brauche ich in den Prüfungen für 2,0?“) | offen |
 | 6 | Android-APK: WebView-Hülle, Signierschlüssel außerhalb des Repos, Release bei jedem Push auf main | offen |
 | 7 | Datensicherung (Export/Import als Datei), Test auf echten Geräten, Version 1.0 | offen |
@@ -44,4 +44,5 @@ eine richtige Prognose.
 - `src/app/evaluate.js`: alles für die Ergebnis-Ansicht (ohne DOM, getestet)
 - `src/app/store.js`: Speichern in `localStorage`; `?demo` lädt Beispieldaten und speichert nichts
 - `src/app/views/`: die drei Ansichten Fächer, Noten, Ergebnis
-- Neue Dateien müssen in `sw.js` eingetragen werden; ein Test prüft das.
+- Neue Dateien müssen in `sw.js` eingetragen werden; ein Test prüft das. Der Pages-Workflow benennt den
+  Offline-Speicher nach dem Commit, damit jede Veröffentlichung als Ganzes ausgetauscht wird.

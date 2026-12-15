@@ -1,6 +1,7 @@
 import { h, fmt1, parsePoints } from '../dom.js';
 import { state, update } from '../store.js';
 import { examNumbers, toCoreProfile } from '../state.js';
+import { examRows } from '../evaluate.js';
 import { LEVEL, SEMESTERS } from '../../core/rules.js';
 
 export function renderGrades() {
@@ -30,6 +31,44 @@ export function renderGrades() {
       h('div', { class: 'scroll' }, table),
     ),
     state.facharbeit ? facharbeitCard() : null,
+    examsCard(profile),
+  );
+}
+
+function examsCard(profile) {
+  const { rows, bll, missingFourth } = examRows(state, profile);
+  const field = (row, kind, label) => {
+    const entered = state.exams[row.subjectId]?.[kind] ?? null;
+    const guess = row.estimated[kind] ? row[kind] : null;
+    return h('label', { class: 'exam-field' },
+      h('span', null, label),
+      h('input', {
+        class: 'points', type: 'text', inputmode: 'numeric', maxlength: '2', autocomplete: 'off',
+        'aria-label': `${row.name} ${label}`, value: entered ?? '', placeholder: guess ?? '',
+        onInput: (e) => {
+          const v = parsePoints(e.target.value);
+          e.target.classList.toggle('bad', v === undefined);
+          if (v === undefined) return;
+          update((st) => {
+            st.exams[row.subjectId] ??= { written: null, oral: null };
+            st.exams[row.subjectId][kind] = v;
+          }, { silent: true });
+        },
+      }));
+  };
+  return h('section', { class: 'card' },
+    h('h2', null, 'Abiturprüfungen'),
+    h('p', { class: 'muted small' }, 'Graue Zahlen sind Schätzungen aus deinen Kursen im Fach. Die mündliche Prüfung '
+      + 'in einem Leistungsfach ist freiwillig; trag sie nur ein, wenn du sie machst.'),
+    h('ul', { class: 'exam-list' },
+      rows.map((row) => h('li', null,
+        h('span', { class: 'exam-name' }, h('span', { class: 'badge' + (row.no <= 3 ? ' lf' : '') }, `${row.no}.`), row.name),
+        h('span', { class: 'exam-inputs' },
+          row.no <= 3 ? field(row, 'written', 'schriftlich') : null,
+          field(row, 'oral', row.no <= 3 ? 'mündlich' : 'mündlich'))))),
+    bll ? h('p', { class: 'small' }, `Besondere Lernleistung (${bll.name}): `,
+      bll.estimated ? 'Punkte unter „Fächer“ eintragen.' : `${bll.points} Punkte`) : null,
+    missingFourth ? h('p', { class: 'warn small' }, 'Wähle unter „Fächer“ dein 4. Prüfungsfach.') : null,
   );
 }
 
