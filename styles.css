@@ -266,3 +266,21 @@ h3 { font-size: 0.95rem; margin: 2px 0 4px; }
 .exam-field input { font-size: 1rem; }
 .courses th[scope="row"] .badge { margin-left: 6px; }
 .facts dd { white-space: nowrap; }
+
+/* Einzelnoten */
+button.subject-name.link {
+  background: none; border: 0; padding: 0; text-align: left; cursor: pointer; max-width: 100%;
+  text-decoration: underline dotted var(--muted); text-underline-offset: 3px;
+}
+.dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); margin-left: 5px; vertical-align: middle; }
+.back { align-self: start; justify-self: start; background: none; border: 0; color: var(--accent); font-weight: 600; padding: 6px 4px; cursor: pointer; }
+.estimate { color: var(--muted); font-variant-numeric: tabular-nums; }
+.estimate strong { color: var(--text); }
+.grade-list { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.grade-chip {
+  display: inline-flex; gap: 6px; align-items: center; min-height: 40px; padding: 0 10px; border-radius: 10px;
+  border: 1px solid var(--line); background: var(--field); font-weight: 600; font-variant-numeric: tabular-nums; cursor: pointer;
+}
+.grade-chip span { color: var(--muted); font-weight: 400; }
+.small-button { padding: 8px 12px; font-size: 0.875rem; }
+.zeugnis { border-top: 1px solid var(--line); padding-top: 10px; margin-top: 4px; font-weight: 600; }

@@ -4,7 +4,8 @@
 //   version: 1,
 //   subjects: [{ id, name, area, level: 'LF'|'GF', exam: null|4|5,
 //                outsideHours, newLanguage, singleOnly,
-//                taken: [bool x4], points: [null|0..15 x4] }],
+//                taken: [bool x4], points: [null|0..15 x4],          // Zeugnispunkte
+//                details: [{ exams: [0..15], others: [0..15] } x4] }],  // Einzelnoten
 //   facharbeit: null | { subjectId, points },
 //   bll: null | { subjectId, points },
 //   exams: { [subjectId]: { written, oral } },   // Block II, ab Phase 4
@@ -12,6 +13,7 @@
 // }
 
 import { AREA, LEVEL } from '../core/rules.js';
+import { estimateSemester } from '../core/singleGrades.js';
 
 export const VERSION = 1;
 
@@ -28,10 +30,15 @@ export function makeSubject({ name, area, level = LEVEL.GF }) {
     id: newId(), name, area, level, exam: null,
     outsideHours: false, newLanguage: false, singleOnly: false,
     taken: [true, true, true, true], points: [null, null, null, null],
+    details: emptyDetails(),
   };
 }
 
+export const emptyDetails = () => [0, 1, 2, 3].map(() => ({ exams: [], others: [] }));
+const MAX_SINGLE_GRADES = 30;
+
 const isPoint = (p) => Number.isInteger(p) && p >= 0 && p <= 15;
+const pointList = (xs) => (Array.isArray(xs) ? xs.filter(isPoint).slice(0, MAX_SINGLE_GRADES) : []);
 const four = (xs, fn, fallback) => [0, 1, 2, 3].map((i) => (Array.isArray(xs) ? fn(xs[i]) : fallback));
 
 /** Liest gespeicherte Daten tolerant ein; Unbekanntes oder Kaputtes wird verworfen. */
@@ -52,6 +59,8 @@ export function normalize(raw) {
       singleOnly: !!x.singleOnly,
       taken: four(x.taken, (t) => t !== false, true),
       points: four(x.points, (p) => (isPoint(p) ? p : null), null),
+      details: four(x.details, (d) => ({ exams: pointList(d?.exams), others: pointList(d?.others) }), null)
+        .map((d) => d ?? { exams: [], others: [] }),
     });
   }
   const ids = new Set(s.subjects.map((x) => x.id));
@@ -101,19 +110,36 @@ function roundedMean(xs) {
   return Math.floor((2 * sum + xs.length) / (2 * xs.length));
 }
 
+/** Geschätzte Halbjahrespunkte aus den Einzelnoten eines Halbjahrs, oder null. */
+export function detailEstimate(s, i) {
+  const d = s.details[i];
+  return estimateSemester({ level: s.level, newLanguage: s.newLanguage, exams: d.exams, others: d.others });
+}
+
 /**
- * Wandelt den Zustand in das Profil des Rechenkerns um. Belegte Kurse ohne Punkte werden mit dem
- * Fachschnitt geschätzt (sonst mit dem Schnitt aller Kurse) und in `estimated` vermerkt.
+ * Wandelt den Zustand in das Profil des Rechenkerns um. Belegte Kurse ohne Zeugnispunkte werden
+ * geschätzt: zuerst aus den Einzelnoten des Halbjahrs, sonst mit dem Fachschnitt, sonst mit dem
+ * Schnitt aller Kurse. Geschätzte Kurse stehen in `estimated`, die aus Einzelnoten zusätzlich in
+ * `fromDetails`.
  */
 export function toCoreProfile(state) {
   const numbers = examNumbers(state);
-  const all = state.subjects.flatMap((s) => s.points.filter((p, i) => s.taken[i] && p !== null));
-  const overall = roundedMean(all);
   const estimated = new Set();
-  const subjects = state.subjects.map((s) => {
-    const own = roundedMean(s.points.filter((p, i) => s.taken[i] && p !== null));
-    const guess = own ?? overall;
-    const courses = s.points.map((p, i) => {
+  const fromDetails = new Set();
+  // Erst Zeugnispunkte und Einzelnoten, dann Lücken mit Schnitten füllen.
+  const known = state.subjects.map((s) => s.points.map((p, i) => {
+    if (!s.taken[i]) return null;
+    if (p !== null) return p;
+    const e = detailEstimate(s, i);
+    if (e === null) return null;
+    estimated.add(`${s.id}:${i}`);
+    fromDetails.add(`${s.id}:${i}`);
+    return e.points;
+  }));
+  const overall = roundedMean(known.flat().filter((p) => p !== null));
+  const subjects = state.subjects.map((s, k) => {
+    const guess = roundedMean(known[k].filter((p) => p !== null)) ?? overall;
+    const courses = known[k].map((p, i) => {
       if (!s.taken[i]) return null;
       if (p !== null) return p;
       estimated.add(`${s.id}:${i}`);
@@ -127,7 +153,7 @@ export function toCoreProfile(state) {
     };
   });
   const fa = state.facharbeit && state.facharbeit.points !== null ? state.facharbeit : null;
-  return { profile: { subjects, facharbeit: fa }, estimated, hasPoints: overall !== null };
+  return { profile: { subjects, facharbeit: fa }, estimated, fromDetails, hasPoints: overall !== null };
 }
 
 /** Beispiel 1 aus der MSS-Broschüre, zum Ausprobieren. */

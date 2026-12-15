@@ -1,8 +1,10 @@
 import { h, fmt1, parsePoints } from '../dom.js';
 import { state, update } from '../store.js';
-import { examNumbers, toCoreProfile } from '../state.js';
+import { examNumbers, toCoreProfile, detailEstimate } from '../state.js';
 import { examRows } from '../evaluate.js';
-import { LEVEL, SEMESTERS } from '../../core/rules.js';
+import { AREA, LEVEL, SEMESTERS } from '../../core/rules.js';
+
+let detailId = null;
 
 export function renderGrades() {
   if (!state.subjects.length) {
@@ -10,6 +12,8 @@ export function renderGrades() {
       h('h2', null, 'Noten'),
       h('p', null, 'Leg zuerst unter „Fächer“ deine Fächer an.'));
   }
+  const open = state.subjects.find((s) => s.id === detailId);
+  if (open) return renderDetails(open);
   const numbers = examNumbers(state);
   const { profile } = toCoreProfile(state);
   const guesses = new Map(profile.subjects.map((s) => [s.id, s.courses]));
@@ -26,8 +30,9 @@ export function renderGrades() {
     h('section', { class: 'card flush' },
       h('div', { class: 'card-pad' },
         h('h2', null, 'Punkte je Halbjahr'),
-        h('p', { class: 'muted small' }, 'Trag die Zeugnispunkte (0–15) ein. Graue Zahlen sind Schätzungen aus deinem '
-          + 'Fachschnitt; mit ihnen rechnet Block I, solange echte Punkte fehlen.')),
+        h('p', { class: 'muted small' }, 'Trag die Zeugnispunkte (0–15) ein. Tipp auf ein Fach für Einzelnoten wie '
+          + 'Kursarbeiten. Graue Zahlen sind Schätzungen aus Einzelnoten oder deinem Fachschnitt; mit ihnen rechnet '
+          + 'der Rechner, solange echte Punkte fehlen.')),
       h('div', { class: 'scroll' }, table),
     ),
     state.facharbeit ? facharbeitCard() : null,
@@ -85,7 +90,10 @@ function row(s, no, guess) {
   });
   return h('tr', { class: s.level === LEVEL.LF ? 'lf' : '' },
     h('th', { scope: 'row' },
-      h('span', { class: 'subject-name' }, s.name),
+      h('button', {
+        type: 'button', class: 'subject-name link', title: `Einzelnoten in ${s.name}`,
+        onClick: () => { detailId = s.id; update(() => {}); window.scrollTo(0, 0); },
+      }, s.name, hasDetails(s) ? h('span', { class: 'dot', 'aria-label': ' (mit Einzelnoten)' }) : null),
       no ? h('span', { class: 'badge' + (s.level === LEVEL.LF ? ' lf' : '') }, s.level === LEVEL.LF ? `LF ${no}` : `${no}. PF`) : null),
     cells,
     h('td', { class: 'avg', 'data-avg': s.id }, fmt1(average(s))),
@@ -148,5 +156,77 @@ function facharbeitCard() {
           if (v !== undefined) update((st) => { st.facharbeit.points = v; }, { silent: true });
         },
       })),
+  );
+}
+
+const hasDetails = (s) => s.details.some((d) => d.exams.length || d.others.length);
+
+function renderDetails(s) {
+  const sportGf = s.area === AREA.SPORT && s.level === LEVEL.GF;
+  const weights = s.level === LEVEL.LF || s.newLanguage ? '1 : 1' : '1 : 2';
+  return h('div', { class: 'stack' },
+    h('button', {
+      type: 'button', class: 'back',
+      onClick: () => { detailId = null; update(() => {}); },
+    }, '‹ Alle Fächer'),
+    h('section', { class: 'card' },
+      h('h2', null, s.name),
+      h('p', { class: 'muted small' }, sportGf
+        ? 'Im Grundfach Sport gibt es keine Kursarbeiten; es zählen die anderen Leistungen.'
+        : `Kursarbeiten und andere Leistungen (mündlich, Tests, Referate) zählen ${weights}. `
+          + 'Daraus schätzt der Rechner die Halbjahrespunkte. Die Zeugnisnote legt deine Lehrkraft fest; '
+          + 'sobald du sie einträgst, zählt sie.')),
+    // Neuestes Halbjahr zuerst: Einzelnoten trägt man meist fürs laufende Halbjahr ein.
+    SEMESTERS.map((label, i) => (s.taken[i] ? semesterCard(s, i, label, sportGf) : null)).reverse(),
+  );
+}
+
+function semesterCard(s, i, label, sportGf) {
+  const e = detailEstimate(s, i);
+  return h('section', { class: 'card' },
+    h('div', { class: 'row between' },
+      h('h2', null, label),
+      e ? h('span', { class: 'estimate' }, `≈ ${fmt1(e.value)} → `, h('strong', null, `${e.points} P.`)) : null),
+    sportGf ? null : gradeList(s, i, 'exams', 'Kursarbeiten'),
+    gradeList(s, i, 'others', 'Andere Leistungen'),
+    h('label', { class: 'row between zeugnis' },
+      h('span', null, 'Zeugnispunkte'),
+      h('input', {
+        class: 'points', type: 'text', inputmode: 'numeric', maxlength: '2', autocomplete: 'off',
+        'aria-label': `${s.name} ${label} Zeugnispunkte`, value: s.points[i] ?? '', placeholder: e?.points ?? '',
+        onChange: (ev) => {
+          const v = parsePoints(ev.target.value);
+          ev.target.classList.toggle('bad', v === undefined);
+          if (v !== undefined) update(() => { s.points[i] = v; });
+        },
+      })),
+  );
+}
+
+function gradeList(s, i, kind, title) {
+  const list = s.details[i][kind];
+  const key = `${i}-${kind}`;
+  const add = (input) => {
+    const v = parsePoints(input.value);
+    input.classList.toggle('bad', v === undefined);
+    if (v === undefined || v === null) return;
+    update(() => { list.push(v); });
+    const again = document.querySelector(`[data-key="${key}"]`);
+    again?.focus();
+  };
+  const input = h('input', {
+    class: 'points', type: 'text', inputmode: 'numeric', maxlength: '2', autocomplete: 'off', enterkeyhint: 'done',
+    'data-key': key, 'aria-label': `${title}: Punkte hinzufügen`, placeholder: 'Pkt.',
+    onKeydown: (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); add(ev.target); } },
+  });
+  return h('div', { class: 'field' },
+    h('span', { class: 'label' }, title),
+    h('div', { class: 'grade-list' },
+      list.map((p, k) => h('button', {
+        type: 'button', class: 'grade-chip', 'aria-label': `${p} Punkte entfernen`,
+        onClick: () => update(() => { list.splice(k, 1); }),
+      }, String(p), h('span', { 'aria-hidden': 'true' }, '×'))),
+      input,
+      h('button', { type: 'button', class: 'button secondary small-button', onClick: () => add(input) }, '+ Hinzufügen')),
   );
 }

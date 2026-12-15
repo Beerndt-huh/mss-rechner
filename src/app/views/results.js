@@ -49,7 +49,7 @@ function abiCard(r) {
     !failed && a.pointsToNextGrade !== null
       ? h('p', { class: 'small' }, `Noch ${a.pointsToNextGrade} ${a.pointsToNextGrade === 1 ? 'Punkt' : 'Punkte'} bis zur ${nextGrade(a.tenths)}.`)
       : null,
-    r.prognosis ? h('p', { class: 'muted small' }, 'Noch fehlende Punkte sind geschätzt: Kurse mit deinem Fachschnitt, '
+    r.prognosis ? h('p', { class: 'muted small' }, 'Noch fehlende Punkte sind geschätzt: Kurse aus Einzelnoten oder deinem Fachschnitt, '
       + 'Prüfungen mit dem Schnitt deiner Kurse im Fach. Trag echte Ergebnisse unter „Noten“ ein.') : null,
     h('ul', { class: 'checklist compact' }, r.checks.map((c) =>
       h('li', { class: c.ok === true ? 'done' : c.ok === false ? 'fail' : '' },

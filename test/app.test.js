@@ -162,3 +162,38 @@ test('nicht bestanden, wenn Block II zu wenige Fächer mit 5 Punkten hat', () =>
   const r = evaluate(s);
   assert.ok(r.checks.some((c) => c.ok === false));
 });
+
+test('Einzelnoten: Schätzung geht vor Fachschnitt, Zeugnispunkte gehen vor beides', () => {
+  const s = demoState();
+  const mathe = s.subjects.find((x) => x.name === 'Mathematik');
+  mathe.points[3] = null;
+  mathe.details[3] = { exams: [14], others: [11, 12] }; // GF 1:2 -> (14 + 2 * 11,5) / 3 = 12,33 -> 12
+  let { profile, estimated, fromDetails } = toCoreProfile(s);
+  assert.equal(profile.subjects.find((x) => x.id === mathe.id).courses[3], 12);
+  assert.ok(estimated.has(`${mathe.id}:3`) && fromDetails.has(`${mathe.id}:3`));
+  mathe.points[3] = 5;
+  ({ profile, estimated } = toCoreProfile(s));
+  assert.equal(profile.subjects.find((x) => x.id === mathe.id).courses[3], 5);
+  assert.equal(estimated.size, 0);
+});
+
+test('Einzelnoten fließen in den Fachschnitt für andere fehlende Halbjahre ein', () => {
+  const s = demoState();
+  const sport = s.subjects.find((x) => x.name === 'Sport');
+  sport.points = [null, null, null, null];
+  sport.details[0] = { exams: [], others: [15] };
+  const { profile } = toCoreProfile(s);
+  assert.deepEqual(profile.subjects.find((x) => x.id === sport.id).courses, [15, 15, 15, 15]);
+});
+
+test('Einzelnoten werden gespeichert und geprüft geladen', () => {
+  const s = demoState();
+  s.subjects[0].details[2] = { exams: [9, 10], others: [12] };
+  assert.deepEqual(normalize(JSON.parse(JSON.stringify(s))).subjects[0].details[2], { exams: [9, 10], others: [12] });
+  const raw = JSON.parse(JSON.stringify(s));
+  raw.subjects[0].details = [{ exams: [3, 99, 'x'], others: null }];
+  assert.deepEqual(normalize(raw).subjects[0].details, [
+    { exams: [3], others: [] }, { exams: [], others: [] }, { exams: [], others: [] }, { exams: [], others: [] }]);
+  delete raw.subjects[1].details;
+  assert.equal(normalize(raw).subjects[1].details.length, 4, 'ältere Daten ohne Einzelnoten');
+});
