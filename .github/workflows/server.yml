@@ -31,7 +31,9 @@ jobs:
       - run: node --test
       - name: In der echten Laufzeitumgebung prüfen
         run: |
-          npx --yes "$WRANGLER" dev --config server/wrangler.jsonc --ip 127.0.0.1 --port 8799 > dev.log 2>&1 &
+          # Die lokale Laufzeitumgebung kennt keine EU-Beschränkung; die prüft erst der Schritt nach dem Deploy.
+          sed 's/"JURISDICTION": "eu"/"JURISDICTION": ""/' server/wrangler.jsonc > server/wrangler.ci.jsonc
+          npx --yes "$WRANGLER" dev --config server/wrangler.ci.jsonc --ip 127.0.0.1 --port 8799 > dev.log 2>&1 &
           node server/check.mjs http://127.0.0.1:8799 || { cat dev.log; exit 1; }
 
   deploy:
