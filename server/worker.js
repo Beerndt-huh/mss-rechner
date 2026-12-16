@@ -11,7 +11,7 @@
 
 const MAX_DATA = 256 * 1024;
 const DAY = 24 * 60 * 60 * 1000;
-export const KEEP_DAYS = 550; // ungenutzte Fächer werden nach rund 18 Monaten gelöscht
+const KEEP_DAYS = 550; // ungenutzte Fächer werden nach rund 18 Monaten gelöscht (nicht exportieren: workerd erlaubt nur Klassen und Handler)
 const TOUCH_DAYS = 7; // beim reinen Lesen höchstens einmal je Woche schreiben
 
 const json = (status, body, headers = {}) => new Response(body === null ? null : JSON.stringify(body), {

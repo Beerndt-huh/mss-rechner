@@ -4,10 +4,10 @@ import { createCode, parseCode, formatCode, deriveKeys, encrypt, decrypt } from 
 import { emptyStamps, stampChanges, merge, same, cleanDoc } from '../src/app/sync/merge.js';
 import { createEngine, DOC_VERSION } from '../src/app/sync/engine.js';
 import { demoState, emptyState, makeSubject, normalize } from '../src/app/state.js';
-import { KEEP_DAYS } from '../server/worker.js';
 import { fakeServer, ORIGIN } from './syncServer.js';
 
 const URL_ = 'https://sync.test';
+const KEEP_DAYS = 550; // wie in server/worker.js, docs/SYNC.md und docs/DATENSCHUTZ.md
 
 // ---------- Code und Verschlüsselung ----------
 
