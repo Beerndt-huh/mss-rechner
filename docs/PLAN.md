@@ -2,7 +2,8 @@
 
 Web-App (läuft auf iPhone und Android im Browser und lässt sich auf den Homescreen legen) plus eine
 Android-APK mit derselben Seite. Rechnet Halbjahresschnitte, Block I, Block II und den Abischnitt für die
-Mainzer Studienstufe (Rheinland-Pfalz, G9, Abitur ab 2027). Daten bleiben auf dem Gerät, kein Konto.
+Mainzer Studienstufe (Rheinland-Pfalz, G9, Abitur ab 2027). Daten bleiben auf dem Gerät, kein Konto;
+Sync nur auf Wunsch.
 
 Technik: HTML, CSS und JavaScript-Module ohne Build-Schritt und ohne Abhängigkeiten. Tests mit `node --test`.
 Hosting: GitHub Pages. APK: dünne Android-WebView-Hülle, gebaut in GitHub Actions.
@@ -19,6 +20,7 @@ Hosting: GitHub Pages. APK: dünne Android-WebView-Hülle, gebaut in GitHub Acti
 | 5 | Prognose: fehlende Noten schätzen, Zielrechner („Was brauche ich in den Prüfungen für 2,0?“). Der Zielrechner sucht den kleinsten gleichen Punktwert für alle offenen Prüfungen, mit dem Block II reicht und bestanden ist (`src/app/target.js`) | erledigt |
 | 6 | Android-APK: WebView-Hülle, Signierschlüssel außerhalb des Repos (`~/Documents/mss-rechner-signing`), Release bei jedem Push auf main. Emulator-Test in CI prüft Laden, Rechnen und Brücke und legt Screenshots ab | erledigt |
 | 7 | Datensicherung (Export/Import als Datei), Bereich „Mehr“ (Installieren, Über, Version), Version 1.0. Test auf echten Geräten steht noch aus | erledigt bis auf den Gerätetest |
+| 8 | Optionaler Sync zwischen Geräten: Code statt Konto, Ende-zu-Ende-verschlüsselt, Server auf Cloudflare ([SYNC.md](SYNC.md)), Datenschutztext | gebaut und getestet; ausgeblendet, bis der Server läuft und seine Adresse in `src/app/config.js` steht |
 
 Die Phasen 2–4 hatten Vorrang (schriftliche Prüfungen Anfang 2027); Phase 4 kam vor Phase 3.
 
@@ -45,6 +47,7 @@ eine richtige Prognose.
 - `src/app/store.js`: Speichern in `localStorage`; `?demo` lädt Beispieldaten und speichert nichts
 - `src/app/views/`: die vier Ansichten Fächer, Noten, Ergebnis, Mehr
 - `src/app/target.js`: Zielrechner; `src/app/backup.js`: Sicherung; `src/app/version.js`: wird bei der Veröffentlichung gestempelt
+- `src/app/sync/`: Sync (Code und Verschlüsselung, Zusammenführen, Ablauf, Anbindung); `server/`: Sync-Server
 - `android/`: WebView-Hülle; lädt die Seite aus den Assets unter `https://appassets.androidplatform.net/assets/web/`,
   `window.MssAndroid.saveFile` speichert Sicherungen, die Dateiauswahl lädt sie; kein Service Worker in der App
 - Neue Dateien müssen in `sw.js` eingetragen werden; ein Test prüft das. Der Pages-Workflow benennt den

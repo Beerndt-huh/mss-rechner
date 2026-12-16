@@ -15,6 +15,7 @@
 import { AREA, LEVEL } from '../core/rules.js';
 import { estimateSemester } from '../core/singleGrades.js';
 
+// Neue Felder hier? Dann auch DOC_VERSION in sync/engine.js erhöhen, sonst verwerfen ältere Apps sie beim Sync.
 export const VERSION = 1;
 
 export function emptyState() {

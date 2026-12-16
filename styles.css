@@ -131,6 +131,12 @@ input.bad { border-color: var(--danger); background: color-mix(in srgb, var(--da
 .check input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--accent); flex: none; }
 .check small { display: block; color: var(--muted); }
 
+.sync-code {
+  font-family: ui-monospace, monospace; font-size: 1.1rem; letter-spacing: 0.04em; line-height: 1.7;
+  background: var(--field); border-radius: 10px; padding: 10px 12px; user-select: all; -webkit-user-select: all;
+}
+.button:disabled { opacity: 0.5; cursor: default; }
+
 /* Checkliste */
 .checklist { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
 .checklist li { display: flex; gap: 10px; align-items: center; }

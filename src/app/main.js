@@ -4,6 +4,7 @@ import { renderSubjects } from './views/subjects.js';
 import { renderGrades } from './views/grades.js';
 import { renderResults } from './views/results.js';
 import { renderMore, inAndroidApp } from './views/more.js';
+import { startSync } from './sync/index.js';
 
 const TABS = [
   { id: 'faecher', label: 'Fächer', icon: 'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01', render: renderSubjects },
@@ -44,6 +45,7 @@ window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); }
 subscribe(render);
 render();
 askPersistence();
+startSync();
 
 // In der Android-App kommen die Dateien aus der APK; dort braucht es keinen Service Worker.
 if ('serviceWorker' in navigator && location.protocol === 'https:' && !inAndroidApp()) {

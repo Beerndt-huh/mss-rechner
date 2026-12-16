@@ -4,6 +4,7 @@ import { CATALOG, findInCatalog, AREA_LABEL } from '../catalog.js';
 import { makeSubject, examNumbers, setupProblems } from '../state.js';
 import { checklist } from '../evaluate.js';
 import { inAndroidApp } from './more.js';
+import { available as syncAvailable } from '../sync/index.js';
 import { AREA, LEVEL, SEMESTERS } from '../../core/rules.js';
 
 let openId = null;
@@ -34,7 +35,9 @@ function welcome() {
     h('p', null, 'Leg deine Fächer der Oberstufe an, trag deine Punkte ein, und der MSS-Rechner zeigt dir die Schnitte '
       + 'der Halbjahre, deine Punkte in Block I und deinen Abischnitt.'),
     h('p', { class: 'muted' }, 'Für die Mainzer Studienstufe in Rheinland-Pfalz (G9, Abitur ab 2027). '
-      + 'Deine Daten bleiben auf diesem Gerät.'),
+      + `Deine Daten bleiben auf diesem Gerät${syncAvailable ? ', außer du schaltest den Sync ein' : ''}.`),
+    syncAvailable ? h('p', { class: 'small' }, 'Schon auf einem anderen Gerät eingerichtet? Gib unter ',
+      h('a', { href: '#mehr' }, '„Mehr“'), ' deinen Sync-Code ein.') : null,
     inAndroidApp() ? null : h('p', { class: 'small' }, h('strong', null, 'Tipp: '), 'Leg den Rechner auf deinen Home-Bildschirm '
       + '(iPhone: Teilen → „Zum Home-Bildschirm“, Android: Menü → „App installieren“). Dann läuft er offline, '
       + 'und der Browser löscht deine Daten nicht.'),

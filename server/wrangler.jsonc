@@ -1,0 +1,20 @@
+{
+  // Sync-Server des MSS-Rechners. Veröffentlicht über .github/workflows/server.yml.
+  "name": "mss-sync",
+  "main": "worker.js",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  // Keine Protokolle: Sie enthielten Adressen von Fächern und Angaben zu den Anfragen.
+  "observability": { "enabled": false },
+  "send_metrics": false,
+  "vars": {
+    "ALLOWED_ORIGINS": "https://beerndt-huh.github.io,https://appassets.androidplatform.net",
+    // Daten nur in der EU speichern und verarbeiten. Nie ändern: Alle Fächer lägen danach woanders.
+    "JURISDICTION": "eu"
+  },
+  "durable_objects": { "bindings": [{ "name": "BOXES", "class_name": "Box" }] },
+  "exports": { "Box": { "type": "durable-object", "storage": "sqlite" } },
+  // Je IP-Adresse; großzügig, weil sich im Schul-WLAN viele eine Adresse teilen.
+  "ratelimits": [{ "name": "LIMITER", "namespace_id": "2027", "simple": { "limit": 300, "period": 60 } }]
+}
