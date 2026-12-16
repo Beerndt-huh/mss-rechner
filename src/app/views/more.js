@@ -3,6 +3,8 @@ import { state, replace, update, demo } from '../store.js';
 import { emptyState } from '../state.js';
 import { makeBackup, readBackup, backupFileName } from '../backup.js';
 import { VERSION } from '../version.js';
+import { available as syncAvailable, engine as sync, isActive as syncActive } from '../sync/index.js';
+import { syncCard } from './syncCard.js';
 
 const REPO = 'https://github.com/Beerndt-huh/mss-rechner';
 const APK = `${REPO}/releases/latest/download/mss-rechner.apk`;
@@ -16,6 +18,7 @@ const standalone = () => navigator.standalone === true || matchMedia('(display-m
 
 export function renderMore() {
   return h('div', { class: 'stack' },
+    syncCard(),
     backupCard(),
     inAndroidApp() ? null : installCard(),
     aboutCard(),
@@ -62,7 +65,7 @@ async function loadBackup(input) {
   try {
     const next = readBackup(await file.text());
     const n = next.subjects.length;
-    if (!confirm(`Sicherung mit ${n} ${n === 1 ? 'Fach' : 'Fächern'} laden? Deine jetzigen Daten werden ersetzt.`)) return;
+    if (!confirm(`Sicherung mit ${n} ${n === 1 ? 'Fach' : 'Fächern'} laden? Deine jetzigen Daten werden ersetzt${syncActive() ? ', auch auf deinen verbundenen Geräten' : ''}.`)) return;
     message = { text: 'Sicherung geladen.', ok: true };
     replace(next);
   } catch (e) {
@@ -79,8 +82,11 @@ function backupCard() {
   message = null;
   return h('section', { class: 'card' },
     h('h2', null, 'Datensicherung'),
-    h('p', { class: 'muted small' }, 'Deine Daten liegen nur auf diesem Gerät. Speicher ab und zu eine Sicherung, '
-      + 'zum Beispiel vor einem Handywechsel. Damit kannst du sie auch auf ein anderes Gerät übertragen.'),
+    h('p', { class: 'muted small' }, syncActive()
+      ? 'Deine Daten liegen auf deinen verbundenen Geräten und verschlüsselt auf dem Sync-Server. Eine Sicherung '
+        + 'hilft, wenn du etwas versehentlich löschst: Der Sync überträgt auch das.'
+      : 'Deine Daten liegen nur auf diesem Gerät. Speicher ab und zu eine Sicherung, '
+        + 'zum Beispiel vor einem Handywechsel. Damit kannst du sie auch auf ein anderes Gerät übertragen.'),
     demo ? h('p', { class: 'warn small' }, 'Du siehst gerade das Beispiel. Eine Sicherung enthält dann die Beispieldaten.') : null,
     h('div', { class: 'row wrap' },
       h('button', { type: 'button', class: 'button', onClick: saveBackup }, 'Sicherung speichern'),
@@ -91,7 +97,9 @@ function backupCard() {
       h('button', {
         type: 'button', class: 'button danger',
         onClick: () => {
-          if (!confirm('Alle Fächer und Noten auf diesem Gerät löschen? Das lässt sich nicht rückgängig machen.')) return;
+          if (!confirm(`Alle Fächer und Noten auf diesem Gerät löschen? Das lässt sich nicht rückgängig machen.${syncActive()
+            ? ' Das Gerät wird dabei vom Sync getrennt; die anderen Geräte und die Kopie auf dem Server behalten die Daten.' : ''}`)) return;
+          sync?.disconnect(); // vor dem Löschen, sonst würden die Fächer überall gelöscht
           message = { text: 'Alle Daten gelöscht.', ok: true };
           replace(emptyState());
         },
@@ -128,8 +136,11 @@ function aboutCard() {
       'Verbindlich ist, was deine Schule rechnet. Wenn dir ein Fehler auffällt, melde ihn bitte.'),
     h('ul', { class: 'links small' },
       h('li', null, h('a', { href: `${REPO}/blob/main/docs/REGELN.md`, target: '_blank', rel: 'noopener' }, 'Regeln, Quellen und Annahmen')),
+      h('li', null, h('a', { href: `${REPO}/blob/main/docs/DATENSCHUTZ.md`, target: '_blank', rel: 'noopener' }, 'Datenschutz')),
       h('li', null, h('a', { href: `${REPO}/issues`, target: '_blank', rel: 'noopener' }, 'Fehler melden')),
       h('li', null, h('a', { href: REPO, target: '_blank', rel: 'noopener' }, 'Quelltext auf GitHub'))),
-    h('p', { class: 'muted small' }, `Version ${VERSION}. Keine Werbung, kein Konto, keine Datenübertragung.`),
+    h('p', { class: 'muted small' }, `Version ${VERSION}. Keine Werbung, kein Konto. `
+      + (syncActive() ? 'Sync ist an: Deine Daten werden verschlüsselt übertragen.'
+        : syncAvailable ? 'Solange der Sync aus ist, werden keine Noten übertragen.' : 'Deine Noten werden nicht übertragen.')),
   );
 }

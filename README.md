@@ -9,8 +9,9 @@ Abi-Rechner für die Mainzer Studienstufe in Rheinland-Pfalz (G9, Abitur ab 2027
 - Block II mit schriftlichen und mündlichen Prüfungen, BLL und Facharbeit
 - Abiturdurchschnittsnote, Schritt für Schritt
 - Einzelnoten (Kursarbeiten, andere Leistungen) als Schätzung der Halbjahrespunkte
+- Optionaler Sync zwischen Geräten über einen Code, ohne Konto und Ende-zu-Ende-verschlüsselt (sobald der Server läuft)
 
-Die Daten bleiben auf deinem Gerät. Ohne Gewähr: Verbindlich ist, was die Schule rechnet.
+Ohne Sync bleiben die Daten auf deinem Gerät, siehe [docs/DATENSCHUTZ.md](docs/DATENSCHUTZ.md). Ohne Gewähr: Verbindlich ist, was die Schule rechnet.
 Die Regeln und ihre Quellen stehen in [docs/REGELN.md](docs/REGELN.md), der Stand der Arbeit in
 [docs/PLAN.md](docs/PLAN.md).
 
@@ -32,6 +33,12 @@ sed -n 's/^store\/key password: //p' password.txt | gh secret set RELEASE_KEYSTO
 
 Ohne die Secrets baut und testet CI trotzdem alles, veröffentlicht aber keine APK (mit Warnung).
 Danach eine Version von Hand anstoßen: `gh workflow run Android -R Beerndt-huh/mss-rechner --ref main`.
+
+## Sync-Server
+
+`server/` ist ein Cloudflare Worker mit einem Durable Object je Sync-Code. Er speichert nur verschlüsselte
+Daten; wie das funktioniert, steht in [docs/SYNC.md](docs/SYNC.md). Der Workflow „Sync-Server“ testet und
+veröffentlicht ihn, sobald zwei Secrets gesetzt sind (Anleitung ebenfalls in docs/SYNC.md).
 
 ## Entwickeln
 
