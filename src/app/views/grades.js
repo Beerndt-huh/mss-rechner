@@ -7,6 +7,49 @@ import { AREA, LEVEL, SEMESTERS } from '../../core/rules.js';
 let detailId = null;
 let partsOpen = false; // Karte „Teile und Gewichte“ aufgeklappt
 const lastPart = new Map(); // zuletzt gewählter Teil je Fach
+let picked = null; // angetippte Einzelnote: { id, i, list: 'exams'|'others', k }
+
+const isPicked = (s, i, list, k) => picked?.id === s.id && picked.i === i && picked.list === list && picked.k === k;
+
+/** Eine Einzelnote; Antippen öffnet darunter die Leiste zum Ändern. */
+function chip(s, i, list, k, pt, label) {
+  const on = isPicked(s, i, list, k);
+  return h('button', {
+    type: 'button', class: `grade-chip${on ? ' on' : ''}`, 'aria-pressed': String(on),
+    'aria-label': `${label}${pt} Punkte, bearbeiten`,
+    onClick: () => { picked = on ? null : { id: s.id, i, list, k }; update(() => {}); },
+  }, String(pt));
+}
+
+/** Leiste unter einer angetippten Note: Teil wechseln, Punkte ändern, entfernen. */
+function gradeEditor(s, i, list) {
+  const d = s.details[i];
+  if (picked?.id !== s.id || picked.i !== i || picked.list !== list || picked.k >= d[list].length) return null;
+  const { k } = picked;
+  const close = () => { picked = null; update(() => {}); };
+  return h('div', { class: 'grade-edit', role: 'group', 'aria-label': 'Note bearbeiten' },
+    list === 'others' ? h('select', {
+      class: 'part-select', 'aria-label': 'Teil dieser Note',
+      onChange: (ev) => update(() => { d.kinds[k] = ev.target.value; }),
+    }, partsOf(s).map((p) => h('option', { value: p.id, selected: p.id === d.kinds[k] }, p.name))) : null,
+    h('input', {
+      class: 'points', type: 'text', inputmode: 'numeric', maxlength: '2', autocomplete: 'off',
+      value: d[list][k], 'aria-label': 'Punkte dieser Note',
+      onChange: (ev) => {
+        const v = parsePoints(ev.target.value);
+        if (v === undefined || v === null) { ev.target.classList.add('bad'); return; }
+        update(() => { d[list][k] = v; });
+      },
+    }),
+    h('button', {
+      type: 'button', class: 'button danger small-button',
+      onClick: () => {
+        picked = null;
+        update(() => { d[list].splice(k, 1); if (list === 'others') d.kinds.splice(k, 1); });
+      },
+    }, 'Entfernen'),
+    h('button', { type: 'button', class: 'button secondary small-button', onClick: close }, 'Fertig'));
+}
 
 export function renderGrades() {
   if (!state.subjects.length) {
@@ -257,10 +300,8 @@ function othersList(s, i, e) {
       return h('div', { class: 'part-group' },
         h('span', { class: 'part-head small' }, h('strong', null, p.name),
           ` ∅ ${fmt1(xs.reduce((a, x) => a + x, 0) / xs.length)}`, Number.isInteger(w) ? ` · ${w} %` : ''),
-        h('div', { class: 'grade-list' }, d.others.map((pt, k) => (d.kinds[k] === p.id ? h('button', {
-          type: 'button', class: 'grade-chip', 'aria-label': `${p.name}: ${pt} Punkte entfernen`,
-          onClick: () => update(() => { d.others.splice(k, 1); d.kinds.splice(k, 1); }),
-        }, String(pt), h('span', { 'aria-hidden': 'true' }, '×')) : null))));
+        h('div', { class: 'grade-list' }, d.others.map((pt, k) => (d.kinds[k] === p.id ? chip(s, i, 'others', k, pt, `${p.name}: `) : null))),
+        picked?.list === 'others' && d.kinds[picked.k] === p.id ? gradeEditor(s, i, 'others') : null);
     }),
     missing.length ? h('p', { class: 'warn small' }, `Für ${missing.join(', ')} fehlt ein Gewicht. Bis du es oben einträgst, `
       + 'zählt jede Note gleich.') : null,
@@ -276,7 +317,7 @@ function renderDetails(s) {
   return h('div', { class: 'stack' },
     h('button', {
       type: 'button', class: 'back',
-      onClick: () => { detailId = null; update(() => {}); },
+      onClick: () => { detailId = null; picked = null; update(() => {}); },
     }, '‹ Alle Fächer'),
     h('section', { class: 'card' },
       h('h2', null, s.name),
@@ -284,7 +325,9 @@ function renderDetails(s) {
         ? 'Im Grundfach Sport gibt es keine Kursarbeiten; es zählen die anderen Leistungen.'
         : `Kursarbeiten und andere Leistungen (mündlich, Tests, Referate) zählen ${weights}. `
           + 'Daraus schätzt der Rechner die Halbjahrespunkte. Die Zeugnisnote legt deine Lehrkraft fest; '
-          + 'sobald du sie einträgst, zählt sie.')),
+          + 'sobald du sie einträgst, zählt sie.'),
+      h('p', { class: 'muted small' }, 'Tipp auf eine eingetragene Note, um sie einem anderen Teil zuzuordnen, '
+        + 'zu ändern oder zu entfernen.')),
     partsCard(s),
     // Neuestes Halbjahr zuerst: Einzelnoten trägt man meist fürs laufende Halbjahr ein.
     SEMESTERS.map((label, i) => (s.taken[i] ? semesterCard(s, i, label, sportGf) : null)).reverse(),
@@ -332,11 +375,9 @@ function gradeList(s, i, kind, title) {
   return h('div', { class: 'field' },
     h('span', { class: 'label' }, title),
     h('div', { class: 'grade-list' },
-      list.map((p, k) => h('button', {
-        type: 'button', class: 'grade-chip', 'aria-label': `${p} Punkte entfernen`,
-        onClick: () => update(() => { list.splice(k, 1); }),
-      }, String(p), h('span', { 'aria-hidden': 'true' }, '×'))),
+      list.map((p, k) => chip(s, i, kind, k, p, `${title}: `)),
       input,
       h('button', { type: 'button', class: 'button secondary small-button', onClick: () => add(input) }, '+ Hinzufügen')),
+    gradeEditor(s, i, kind),
   );
 }
