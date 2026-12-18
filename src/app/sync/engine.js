@@ -6,7 +6,7 @@ import { stampChanges, merge, cleanDoc, emptyStamps, same } from './merge.js';
 import { emptyState } from '../state.js';
 
 // Erhöhen, sobald der Zustand neue Felder bekommt: Ältere Apps würden sie sonst beim Abgleich verwerfen.
-export const DOC_VERSION = 1;
+export const DOC_VERSION = 2; // 2: Teile und Gewichte der anderen Leistungen
 const ATTEMPTS = 6;
 
 export class SyncError extends Error {

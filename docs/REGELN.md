@@ -65,6 +65,11 @@ Kursarbeiten : andere Leistungsnachweise in der Qualifikationsphase:
 - Leistungsfach und neu einsetzende Fremdsprache: 1 : 1
 - Grundfach: 1 : 2
 
+Die anderen Leistungen lassen sich in Teile gliedern (mündlich, HÜ, Test, Referat, Sonstiges und eigene Teile je
+Fach). Wie die Teile zählen, legt die Lehrkraft fest; die App nimmt dafür Gewichte, die man selbst einträgt. Ohne
+Gewichte zählt jede Note gleich; fehlt das Gewicht für einen Teil mit Noten, ebenfalls (mit Hinweis). Teile ohne
+Noten im Halbjahr fallen heraus, die übrigen zählen im Verhältnis ihrer Gewichte.
+
 Die Zeugnisnote legt die Lehrkraft fest; die App zeigt das nur als Schätzung.
 
 ## Annahmen (in den Texten nicht eindeutig geregelt)

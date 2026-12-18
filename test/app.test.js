@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { normalize, demoState, toCoreProfile, examNumbers, emptyState, makeSubject, setupProblems } from '../src/app/state.js';
+import { normalize, demoState, toCoreProfile, examNumbers, emptyState, makeSubject, setupProblems, detailEstimate } from '../src/app/state.js';
 import { evaluate, checklist } from '../src/app/evaluate.js';
 import { parsePoints } from '../src/app/dom.js';
 import { AREA } from '../src/core/rules.js';
@@ -188,12 +188,12 @@ test('Einzelnoten fließen in den Fachschnitt für andere fehlende Halbjahre ein
 
 test('Einzelnoten werden gespeichert und geprüft geladen', () => {
   const s = demoState();
-  s.subjects[0].details[2] = { exams: [9, 10], others: [12] };
-  assert.deepEqual(normalize(JSON.parse(JSON.stringify(s))).subjects[0].details[2], { exams: [9, 10], others: [12] });
+  s.subjects[0].details[2] = { exams: [9, 10], others: [12], kinds: ['hue'] };
+  assert.deepEqual(normalize(JSON.parse(JSON.stringify(s))).subjects[0].details[2], { exams: [9, 10], others: [12], kinds: ['hue'] });
   const raw = JSON.parse(JSON.stringify(s));
   raw.subjects[0].details = [{ exams: [3, 99, 'x'], others: null }];
-  assert.deepEqual(normalize(raw).subjects[0].details, [
-    { exams: [3], others: [] }, { exams: [], others: [] }, { exams: [], others: [] }, { exams: [], others: [] }]);
+  const empty = { exams: [], others: [], kinds: [] };
+  assert.deepEqual(normalize(raw).subjects[0].details, [{ exams: [3], others: [], kinds: [] }, empty, empty, empty]);
   delete raw.subjects[1].details;
   assert.equal(normalize(raw).subjects[1].details.length, 4, 'ältere Daten ohne Einzelnoten');
 });
@@ -238,4 +238,46 @@ test('Sicherung: speichern und wieder laden', async () => {
   assert.throws(() => readBackup('kein json'), /keine Sicherung/);
   assert.throws(() => readBackup('{"foo": 1}'), /keine Sicherung/);
   assert.throws(() => readBackup('{"subjects": [{"name": 1}]}'), /keine lesbaren/);
+});
+
+test('Teile der anderen Leistungen: ältere Daten, kaputte Teile, eigene Teile', () => {
+  const s = demoState();
+  const x = JSON.parse(JSON.stringify(s.subjects[0]));
+  delete x.otherParts; delete x.otherWeights;
+  x.details[0] = { exams: [], others: [8, 99, 9] }; // ältere Version ohne Teile
+  let [n] = normalize({ subjects: [x] }).subjects;
+  assert.deepEqual(n.details[0], { exams: [], others: [8, 9], kinds: ['misc', 'misc'] });
+  assert.deepEqual([n.otherParts, n.otherWeights], [[], {}]);
+  x.otherParts = [{ id: 'p1', name: '  Praxis ' }, { id: 'oral', name: 'doppelt' }, { id: 'p2', name: '' }, { id: 'p1', name: 'noch mal' }];
+  x.otherWeights = { oral: 50, p1: 25, hue: 101, nix: 10, test: 0 };
+  x.details[0] = { exams: [], others: [8, 9, 10], kinds: ['p1', 'gibtsnicht', 'oral'] };
+  [n] = normalize({ subjects: [x] }).subjects;
+  assert.deepEqual(n.otherParts, [{ id: 'p1', name: 'Praxis' }]);
+  assert.deepEqual(n.otherWeights, { oral: 50, p1: 25, test: 0 });
+  assert.deepEqual(n.details[0].kinds, ['p1', 'misc', 'oral']);
+});
+
+test('Teile mit Gewichten ändern die Schätzung', () => {
+  const s = demoState();
+  const m = s.subjects.find((x) => x.name === 'Mathematik'); // Grundfach: Kursarbeiten : andere = 1 : 2
+  m.details[3] = { exams: [], others: [15, 15, 15, 6], kinds: ['hue', 'hue', 'hue', 'oral'] };
+  let e = detailEstimate(m, 3);
+  assert.equal(e.value, 12.75, 'ohne Gewichte zählt jede Note gleich');
+  assert.equal(e.others.weighted, false);
+  m.otherWeights = { oral: 75, hue: 25 };
+  e = detailEstimate(m, 3);
+  assert.equal(e.value, 0.75 * 6 + 0.25 * 15);
+  assert.equal(e.points, 8);
+  assert.equal(e.others.weighted, true);
+  m.details[3].exams = [9];
+  assert.equal(detailEstimate(m, 3).value, (9 + 2 * 8.25) / 3);
+  // Teil ohne Gewicht: lieber jede Note gleich als falsch gewichtet, und Hinweis
+  m.details[3].others.push(3); m.details[3].kinds.push('talk');
+  e = detailEstimate(m, 3);
+  assert.equal(e.others.weighted, false);
+  assert.deepEqual(e.others.missing, ['talk']);
+  // Gewicht 0: zählt nicht; Teile ohne Noten fallen heraus, der Rest im Verhältnis
+  m.otherWeights = { oral: 60, hue: 20, talk: 0, test: 20 };
+  m.details[3].exams = [];
+  assert.equal(detailEstimate(m, 3).value, (60 * 6 + 20 * 15) / 80);
 });

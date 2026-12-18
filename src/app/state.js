@@ -5,7 +5,9 @@
 //   subjects: [{ id, name, area, level: 'LF'|'GF', exam: null|4|5,
 //                outsideHours, newLanguage, singleOnly,
 //                taken: [bool x4], points: [null|0..15 x4],          // Zeugnispunkte
-//                details: [{ exams: [0..15], others: [0..15] } x4] }],  // Einzelnoten
+//                details: [{ exams: [0..15], others: [0..15], kinds: [Teil je others] } x4],  // Einzelnoten
+//                otherParts: [{ id, name }],            // eigene Teile der anderen Leistungen
+//                otherWeights: { [Teil]: 0..100 } }],  // Gewichte; fehlen sie, zählt jede Note gleich
 //   facharbeit: null | { subjectId, points },
 //   bll: null | { subjectId, points },
 //   exams: { [subjectId]: { written, oral } },   // Block II, ab Phase 4
@@ -13,9 +15,9 @@
 // }
 
 import { AREA, LEVEL } from '../core/rules.js';
-import { estimateSemester } from '../core/singleGrades.js';
+import { estimateSemester, othersAverage } from '../core/singleGrades.js';
 
-// Neue Felder hier? Dann auch DOC_VERSION in sync/engine.js erhöhen, sonst verwerfen ältere Apps sie beim Sync.
+// Neue Felder hier? Dann auch DOC_VERSION in sync/engine.js erhöhen (zuletzt für otherParts/otherWeights/kinds), sonst verwerfen ältere Apps sie beim Sync.
 export const VERSION = 1;
 
 export function emptyState() {
@@ -31,15 +33,57 @@ export function makeSubject({ name, area, level = LEVEL.GF }) {
     id: newId(), name, area, level, exam: null,
     outsideHours: false, newLanguage: false, singleOnly: false,
     taken: [true, true, true, true], points: [null, null, null, null],
-    details: emptyDetails(),
+    details: emptyDetails(), otherParts: [], otherWeights: {},
   };
 }
 
-export const emptyDetails = () => [0, 1, 2, 3].map(() => ({ exams: [], others: [] }));
+export const emptyDetails = () => [0, 1, 2, 3].map(() => ({ exams: [], others: [], kinds: [] }));
 const MAX_SINGLE_GRADES = 30;
+const MAX_OTHER_GRADES = 60;
+const MAX_PARTS = 10;
+
+/** Feste Teile der anderen Leistungen; dazu kommen eigene Teile je Fach. */
+export const OTHER_PARTS = [
+  { id: 'oral', name: 'mündlich' },
+  { id: 'hue', name: 'HÜ' },
+  { id: 'test', name: 'Test' },
+  { id: 'talk', name: 'Referat' },
+  { id: 'misc', name: 'Sonstiges' },
+];
+export const DEFAULT_PART = 'misc'; // für Noten ohne Teil, z. B. aus älteren Versionen
+export const partsOf = (s) => [...OTHER_PARTS, ...s.otherParts];
 
 const isPoint = (p) => Number.isInteger(p) && p >= 0 && p <= 15;
 const pointList = (xs) => (Array.isArray(xs) ? xs.filter(isPoint).slice(0, MAX_SINGLE_GRADES) : []);
+function otherSetup(x) {
+  const otherParts = [];
+  const ids = new Set(OTHER_PARTS.map((p) => p.id));
+  for (const p of Array.isArray(x.otherParts) ? x.otherParts : []) {
+    if (otherParts.length >= MAX_PARTS || typeof p?.id !== 'string' || typeof p.name !== 'string') continue;
+    const name = p.name.trim().slice(0, 30);
+    if (!name || ids.has(p.id)) continue;
+    ids.add(p.id);
+    otherParts.push({ id: p.id, name });
+  }
+  const otherWeights = {};
+  for (const [id, w] of Object.entries(x.otherWeights ?? {})) {
+    if (ids.has(id) && Number.isInteger(w) && w >= 0 && w <= 100) otherWeights[id] = w;
+  }
+  return { otherParts, otherWeights };
+}
+
+function details(d, known) {
+  const others = [];
+  const kinds = [];
+  (Array.isArray(d?.others) ? d.others : []).forEach((p, k) => {
+    if (!isPoint(p) || others.length >= MAX_OTHER_GRADES) return;
+    others.push(p);
+    const kind = Array.isArray(d.kinds) ? d.kinds[k] : null;
+    kinds.push(known.has(kind) ? kind : DEFAULT_PART);
+  });
+  return { exams: pointList(d?.exams), others, kinds };
+}
+
 const four = (xs, fn, fallback) => [0, 1, 2, 3].map((i) => (Array.isArray(xs) ? fn(xs[i]) : fallback));
 
 /** Liest gespeicherte Daten tolerant ein; Unbekanntes oder Kaputtes wird verworfen. */
@@ -60,9 +104,11 @@ export function normalize(raw) {
       singleOnly: !!x.singleOnly,
       taken: four(x.taken, (t) => t !== false, true),
       points: four(x.points, (p) => (isPoint(p) ? p : null), null),
-      details: four(x.details, (d) => ({ exams: pointList(d?.exams), others: pointList(d?.others) }), null)
-        .map((d) => d ?? { exams: [], others: [] }),
+      ...otherSetup(x),
     });
+    const last = s.subjects.at(-1);
+    const known = new Set(partsOf(last).map((p) => p.id));
+    last.details = four(x.details, (d) => details(d, known), null).map((d) => d ?? { exams: [], others: [], kinds: [] });
   }
   const ids = new Set(s.subjects.map((x) => x.id));
   const work = (w) => (w && ids.has(w.subjectId) ? { subjectId: w.subjectId, points: isPoint(w.points) ? w.points : null } : null);
@@ -116,7 +162,9 @@ function roundedMean(xs) {
 /** Geschätzte Halbjahrespunkte aus den Einzelnoten eines Halbjahrs, oder null. */
 export function detailEstimate(s, i) {
   const d = s.details[i];
-  return estimateSemester({ level: s.level, newLanguage: s.newLanguage, exams: d.exams, others: d.others });
+  const others = othersAverage(d.others, d.kinds, s.otherWeights);
+  const e = estimateSemester({ level: s.level, newLanguage: s.newLanguage, exams: d.exams, others: d.others, othersValue: others?.value });
+  return e && { ...e, others };
 }
 
 /**
