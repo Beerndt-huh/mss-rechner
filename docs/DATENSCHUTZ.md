@@ -10,6 +10,8 @@ Es gibt kein Konto, keine Werbung und keine Auswertung deines Verhaltens.
 
 - Fächer, Noten und Einstellungen speichert die App im Speicher deines Browsers oder der Android-App.
   „Alle Daten löschen“ unter „Mehr“ entfernt sie.
+- Eine Notenübersicht aus Notan (PDF), die du übernimmst, liest die App nur auf dem Gerät. Die Datei wird nicht
+  gespeichert und nicht übertragen.
 - Auf Android kann die Datensicherung des Systems die App-Daten in dein Google-Konto übernehmen. Das steuerst du
   in den Android-Einstellungen.
 - Die Web-App wird von GitHub Pages ausgeliefert. Beim Laden erhält GitHub (GitHub, Inc., USA) technisch bedingt

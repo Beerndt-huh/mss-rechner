@@ -137,6 +137,14 @@ input.bad { border-color: var(--danger); background: color-mix(in srgb, var(--da
 }
 .button:disabled { opacity: 0.5; cursor: default; }
 
+.import-cols, .import-subjects { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.import-cols li { display: grid; grid-template-columns: 3rem 1fr; gap: 8px; align-items: center; }
+.import-subjects li { display: grid; gap: 2px; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+.import-subjects li:last-child { border-bottom: 0; }
+.import-subjects .badge { margin-left: 6px; }
+.import-area { width: auto; max-width: 55%; min-height: 36px; padding: 6px 8px; font-size: 0.875rem; }
+.import-area.guessed { border-color: var(--warn); }
+
 /* Checkliste */
 .checklist { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
 .checklist li { display: flex; gap: 10px; align-items: center; }

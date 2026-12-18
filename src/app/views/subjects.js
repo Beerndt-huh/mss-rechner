@@ -41,6 +41,8 @@ function welcome() {
     inAndroidApp() ? null : h('p', { class: 'small' }, h('strong', null, 'Tipp: '), 'Leg den Rechner auf deinen Home-Bildschirm '
       + '(iPhone: Teilen → „Zum Home-Bildschirm“, Android: Menü → „App installieren“). Dann läuft er offline, '
       + 'und der Browser löscht deine Daten nicht.'),
+    h('p', { class: 'small' }, 'Du rechnest bisher mit Notan? Unter ', h('a', { href: '#mehr' }, '„Mehr“'),
+      ' kannst du die Notenübersicht als PDF übernehmen.'),
     h('a', { class: 'button secondary', href: '?demo' }, 'Beispiel ansehen'),
   );
 }
