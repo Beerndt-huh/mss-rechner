@@ -5,6 +5,7 @@ import { makeBackup, readBackup, backupFileName } from '../backup.js';
 import { VERSION } from '../version.js';
 import { available as syncAvailable, engine as sync, isActive as syncActive } from '../sync/index.js';
 import { syncCard } from './syncCard.js';
+import { notanCard } from './notanCard.js';
 
 const REPO = 'https://github.com/Beerndt-huh/mss-rechner';
 const APK = `${REPO}/releases/latest/download/mss-rechner.apk`;
@@ -20,6 +21,7 @@ export function renderMore() {
   return h('div', { class: 'stack' },
     syncCard(),
     backupCard(),
+    demo ? null : notanCard(),
     inAndroidApp() ? null : installCard(),
     aboutCard(),
   );

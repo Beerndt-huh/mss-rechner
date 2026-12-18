@@ -22,6 +22,7 @@ Hosting: GitHub Pages. APK: dünne Android-WebView-Hülle, gebaut in GitHub Acti
 | 7 | Datensicherung (Export/Import als Datei), Bereich „Mehr“ (Installieren, Über, Version), Version 1.0. Test auf echten Geräten steht noch aus | erledigt bis auf den Gerätetest |
 | 8 | Optionaler Sync zwischen Geräten: Code statt Konto, Ende-zu-Ende-verschlüsselt, Server auf Cloudflare ([SYNC.md](SYNC.md)), Datenschutztext | erledigt; Server seit 18.12.2026 unter `https://mss-sync.beerndt08.workers.dev` |
 | 9 | Andere Leistungen in Teile gliedern (mündlich, HÜ, Test, Referat, Sonstiges, eigene) mit selbst eingetragenen Gewichten | erledigt |
+| 10 | Übernahme aus Notan: Notenübersicht (PDF) wird auf dem Gerät gelesen (`src/app/pdf.js`, `src/app/notan.js`); Notan-Halbjahre 2–5 → 11/2–13, Zeugnispunkte, Einzelnoten je Spalte (selbst zuordenbar), Leistungs- und Prüfungsfächer aus Block 2; ersetzen oder in gleichnamige Fächer übernehmen | erledigt |
 
 Die Phasen 2–4 hatten Vorrang (schriftliche Prüfungen Anfang 2027); Phase 4 kam vor Phase 3.
 
