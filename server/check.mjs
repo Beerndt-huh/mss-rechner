@@ -6,17 +6,28 @@ import { createCode, deriveKeys, encrypt, decrypt } from '../src/app/sync/code.j
 const url = process.argv[2].replace(/\/$/, '');
 const origin = 'https://beerndt-huh.github.io';
 
-// Ein frisch veröffentlichter Server braucht manchmal ein paar Minuten, bis seine Adresse antwortet.
-for (let i = 0; ; i++) {
-  try {
-    const r = await fetch(`${url}/`);
-    if (r.status === 404 && (await r.json()).error === 'not found') break;
-    throw new Error(`Status ${r.status}`);
-  } catch (e) {
-    if (i >= 60) throw e;
-    await new Promise((ok) => setTimeout(ok, 5000));
+const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
+
+// Ein frisch veröffentlichter Server antwortet in der ersten Minute teils mit Fehlerseiten von Cloudflare,
+// auch wenn Lesen schon geht. Deshalb erst warten, bis Anlegen und Löschen mehrmals hintereinander klappen.
+async function ready() {
+  let streak = 0;
+  for (let i = 0; i < 90 && streak < 5; i++) {
+    try {
+      const probe = await deriveKeys(await createCode());
+      const init = (method) => ({ method, headers: { origin, authorization: `Bearer ${probe.token}` } });
+      const put = await fetch(`${url}/v1/box/${probe.id}`, { ...init('PUT'), body: JSON.stringify({ rev: 0, data: 'QUJD' }) });
+      const ok = put.status === 200 && (await put.json()).rev === 1;
+      const del = await fetch(`${url}/v1/box/${probe.id}`, init('DELETE'));
+      streak = ok && del.status === 204 ? streak + 1 : 0;
+    } catch {
+      streak = 0;
+    }
+    if (streak < 5) await sleep(streak ? 1000 : 5000);
   }
+  if (streak < 5) throw new Error('Der Server wird nicht bereit.');
 }
+await ready();
 
 const k = await deriveKeys(await createCode());
 const box = async (method, body, token = k.token) => {

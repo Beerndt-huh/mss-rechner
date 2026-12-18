@@ -20,7 +20,7 @@ Hosting: GitHub Pages. APK: dünne Android-WebView-Hülle, gebaut in GitHub Acti
 | 5 | Prognose: fehlende Noten schätzen, Zielrechner („Was brauche ich in den Prüfungen für 2,0?“). Der Zielrechner sucht den kleinsten gleichen Punktwert für alle offenen Prüfungen, mit dem Block II reicht und bestanden ist (`src/app/target.js`) | erledigt |
 | 6 | Android-APK: WebView-Hülle, Signierschlüssel außerhalb des Repos (`~/Documents/mss-rechner-signing`), Release bei jedem Push auf main. Emulator-Test in CI prüft Laden, Rechnen und Brücke und legt Screenshots ab | erledigt |
 | 7 | Datensicherung (Export/Import als Datei), Bereich „Mehr“ (Installieren, Über, Version), Version 1.0. Test auf echten Geräten steht noch aus | erledigt bis auf den Gerätetest |
-| 8 | Optionaler Sync zwischen Geräten: Code statt Konto, Ende-zu-Ende-verschlüsselt, Server auf Cloudflare ([SYNC.md](SYNC.md)), Datenschutztext | gebaut und getestet; ausgeblendet, bis der Server läuft und seine Adresse in `src/app/config.js` steht |
+| 8 | Optionaler Sync zwischen Geräten: Code statt Konto, Ende-zu-Ende-verschlüsselt, Server auf Cloudflare ([SYNC.md](SYNC.md)), Datenschutztext | erledigt; Server seit 18.12.2026 unter `https://mss-sync.beerndt08.workers.dev` |
 
 Die Phasen 2–4 hatten Vorrang (schriftliche Prüfungen Anfang 2027); Phase 4 kam vor Phase 3.
 
