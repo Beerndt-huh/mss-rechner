@@ -290,6 +290,18 @@ button.subject-name.link {
 }
 .grade-chip span { color: var(--muted); font-weight: 400; }
 .small-button { padding: 8px 12px; font-size: 0.875rem; }
+details.parts summary { cursor: pointer; display: grid; gap: 2px; list-style: none; }
+details.parts summary::-webkit-details-marker { display: none; }
+.parts-title { font-weight: 700; font-size: 1.05rem; }
+.parts-title::after { content: ' ›'; color: var(--muted); }
+details.parts[open] .parts-title::after { content: ' ⌄'; }
+.weights { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 6px; }
+.weights li { display: grid; grid-template-columns: 1fr auto 6.5rem; gap: 8px; align-items: center; }
+.weight { white-space: nowrap; color: var(--muted); }
+.part-group { margin: 6px 0 10px; display: grid; gap: 6px; }
+.part-head { color: var(--muted); }
+.part-head strong { color: var(--text); }
+.part-select { width: auto; flex: 1 1 8rem; font-size: 16px; }
 .zeugnis { border-top: 1px solid var(--line); padding-top: 10px; margin-top: 4px; font-weight: 600; }
 
 /* Zielrechner */

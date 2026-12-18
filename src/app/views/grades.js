@@ -1,10 +1,12 @@
 import { h, fmt1, parsePoints } from '../dom.js';
 import { state, update } from '../store.js';
-import { examNumbers, toCoreProfile, detailEstimate } from '../state.js';
+import { examNumbers, toCoreProfile, detailEstimate, partsOf, newId } from '../state.js';
 import { examRows } from '../evaluate.js';
 import { AREA, LEVEL, SEMESTERS } from '../../core/rules.js';
 
 let detailId = null;
+let partsOpen = false; // Karte „Teile und Gewichte“ aufgeklappt
+const lastPart = new Map(); // zuletzt gewählter Teil je Fach
 
 export function renderGrades() {
   if (!state.subjects.length) {
@@ -161,6 +163,113 @@ function facharbeitCard() {
 
 const hasDetails = (s) => s.details.some((d) => d.exams.length || d.others.length);
 
+/** „mündlich 50 %, HÜ 25 %“ oder null, wenn keine Gewichte eingetragen sind. */
+function weightSummary(s) {
+  const parts = partsOf(s).filter((p) => Number.isInteger(s.otherWeights[p.id]));
+  return parts.length ? parts.map((p) => `${p.name} ${s.otherWeights[p.id]} %`).join(', ') : null;
+}
+
+function partsCard(s) {
+  const summary = weightSummary(s);
+  const custom = new Set(s.otherParts.map((p) => p.id));
+  const sum = Object.values(s.otherWeights).reduce((a, w) => a + w, 0);
+  const name = h('input', { type: 'text', maxlength: '30', placeholder: 'z. B. Praxis', 'aria-label': 'Name des neuen Teils' });
+  const card = h('details', {
+    class: 'card parts', open: partsOpen,
+    onToggle: (ev) => { partsOpen = ev.target.open; },
+  },
+    h('summary', null,
+      h('span', { class: 'parts-title' }, 'Teile der anderen Leistungen'),
+      h('span', { class: 'muted small' }, summary ? `Gewichtet: ${summary}` : 'Jede Note zählt gleich. Tippen, um Gewichte einzutragen.')),
+    h('p', { class: 'muted small' }, 'Trag ein, wie deine Lehrkraft die anderen Leistungen gewichtet, zum Beispiel mündlich 50, '
+      + 'HÜ 25, Referat 25. Ohne Gewichte zählt jede Note gleich. Hat ein Teil im Halbjahr keine Noten, zählen die anderen '
+      + 'im Verhältnis ihrer Gewichte. 0 heißt: zählt nicht.'),
+    h('ul', { class: 'weights' }, partsOf(s).map((p) => h('li', null,
+      h('label', { for: `w-${p.id}` }, p.name),
+      h('span', { class: 'weight' },
+        h('input', {
+          id: `w-${p.id}`, class: 'points', type: 'text', inputmode: 'numeric', maxlength: '3', autocomplete: 'off',
+          value: s.otherWeights[p.id] ?? '', placeholder: '–', 'aria-label': `Gewicht ${p.name} in Prozent`,
+          onChange: (ev) => {
+            const t = ev.target.value.trim();
+            const w = /^\d{1,3}$/.test(t) ? Number(t) : null;
+            if (t && (w === null || w > 100)) { ev.target.classList.add('bad'); return; }
+            update(() => { if (t) s.otherWeights[p.id] = w; else delete s.otherWeights[p.id]; });
+          },
+        }), ' %'),
+      custom.has(p.id) ? h('button', {
+        type: 'button', class: 'button danger small-button', 'aria-label': `${p.name} entfernen`,
+        onClick: () => removePart(s, p),
+      }, 'Entfernen') : h('span')))),
+    sum ? h('p', { class: 'muted small' }, `Summe: ${sum} %. Sie muss nicht 100 sein; es zählt das Verhältnis.`) : null,
+    s.otherParts.length < 10 ? h('form', {
+      class: 'row',
+      onSubmit: (ev) => {
+        ev.preventDefault();
+        const n = name.value.trim();
+        if (!n) { name.focus(); return; }
+        if (partsOf(s).some((p) => p.name.toLowerCase() === n.toLowerCase())) { name.classList.add('bad'); return; }
+        update(() => { s.otherParts.push({ id: newId(), name: n }); });
+      },
+    }, name, h('button', { type: 'submit', class: 'button secondary small-button' }, 'Teil hinzufügen')) : null,
+  );
+  return card;
+}
+
+function removePart(s, p) {
+  const n = s.details.reduce((a, d) => a + d.kinds.filter((k) => k === p.id).length, 0);
+  if (n && !confirm(`„${p.name}“ entfernen? ${n === 1 ? 'Die Note kommt' : `Die ${n} Noten kommen`} zu „Sonstiges“.`)) return;
+  update(() => {
+    s.otherParts = s.otherParts.filter((x) => x.id !== p.id);
+    delete s.otherWeights[p.id];
+    for (const d of s.details) d.kinds = d.kinds.map((k) => (k === p.id ? 'misc' : k));
+  });
+}
+
+function othersList(s, i, e) {
+  const d = s.details[i];
+  const key = `${i}-others`;
+  const parts = partsOf(s);
+  if (!parts.some((p) => p.id === lastPart.get(s.id))) lastPart.set(s.id, 'oral');
+  const kind = h('select', {
+    class: 'part-select', 'aria-label': 'Teil der Note',
+    onChange: (ev) => { lastPart.set(s.id, ev.target.value); },
+  }, parts.map((p) => h('option', { value: p.id, selected: p.id === lastPart.get(s.id) }, p.name)));
+  const add = (input) => {
+    const v = parsePoints(input.value);
+    input.classList.toggle('bad', v === undefined);
+    if (v === undefined || v === null) return;
+    update(() => { d.others.push(v); d.kinds.push(kind.value); });
+    document.querySelector(`[data-key="${key}"]`)?.focus();
+  };
+  const input = h('input', {
+    class: 'points', type: 'text', inputmode: 'numeric', maxlength: '2', autocomplete: 'off', enterkeyhint: 'done',
+    'data-key': key, 'aria-label': 'Andere Leistungen: Punkte hinzufügen', placeholder: 'Pkt.',
+    onKeydown: (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); add(ev.target); } },
+  });
+  const groups = e?.others?.groups ?? new Map();
+  const missing = (e?.others?.missing ?? []).map((id) => parts.find((p) => p.id === id)?.name ?? id);
+  return h('div', { class: 'field' },
+    h('span', { class: 'label' }, 'Andere Leistungen'),
+    parts.filter((p) => groups.has(p.id)).map((p) => {
+      const xs = groups.get(p.id);
+      const w = s.otherWeights[p.id];
+      return h('div', { class: 'part-group' },
+        h('span', { class: 'part-head small' }, h('strong', null, p.name),
+          ` ∅ ${fmt1(xs.reduce((a, x) => a + x, 0) / xs.length)}`, Number.isInteger(w) ? ` · ${w} %` : ''),
+        h('div', { class: 'grade-list' }, d.others.map((pt, k) => (d.kinds[k] === p.id ? h('button', {
+          type: 'button', class: 'grade-chip', 'aria-label': `${p.name}: ${pt} Punkte entfernen`,
+          onClick: () => update(() => { d.others.splice(k, 1); d.kinds.splice(k, 1); }),
+        }, String(pt), h('span', { 'aria-hidden': 'true' }, '×')) : null))));
+    }),
+    missing.length ? h('p', { class: 'warn small' }, `Für ${missing.join(', ')} fehlt ein Gewicht. Bis du es oben einträgst, `
+      + 'zählt jede Note gleich.') : null,
+    h('div', { class: 'grade-list add-other' },
+      kind, input,
+      h('button', { type: 'button', class: 'button secondary small-button', onClick: () => add(input) }, '+ Hinzufügen')),
+  );
+}
+
 function renderDetails(s) {
   const sportGf = s.area === AREA.SPORT && s.level === LEVEL.GF;
   const weights = s.level === LEVEL.LF || s.newLanguage ? '1 : 1' : '1 : 2';
@@ -176,6 +285,7 @@ function renderDetails(s) {
         : `Kursarbeiten und andere Leistungen (mündlich, Tests, Referate) zählen ${weights}. `
           + 'Daraus schätzt der Rechner die Halbjahrespunkte. Die Zeugnisnote legt deine Lehrkraft fest; '
           + 'sobald du sie einträgst, zählt sie.')),
+    partsCard(s),
     // Neuestes Halbjahr zuerst: Einzelnoten trägt man meist fürs laufende Halbjahr ein.
     SEMESTERS.map((label, i) => (s.taken[i] ? semesterCard(s, i, label, sportGf) : null)).reverse(),
   );
@@ -188,7 +298,7 @@ function semesterCard(s, i, label, sportGf) {
       h('h2', null, label),
       e ? h('span', { class: 'estimate' }, `≈ ${fmt1(e.value)} → `, h('strong', null, `${e.points} P.`)) : null),
     sportGf ? null : gradeList(s, i, 'exams', 'Kursarbeiten'),
-    gradeList(s, i, 'others', 'Andere Leistungen'),
+    othersList(s, i, e),
     h('label', { class: 'row between zeugnis' },
       h('span', null, 'Zeugnispunkte'),
       h('input', {
