@@ -7,6 +7,7 @@ import android.content.res.Configuration
 import android.net.Uri
 import android.os.Bundle
 import android.webkit.JavascriptInterface
+import android.webkit.MimeTypeMap
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
@@ -105,7 +106,7 @@ class MainActivity : ComponentActivity() {
             ): Boolean {
                 fileCallback?.onReceiveValue(null)
                 fileCallback = callback
-                openDocument.launch(arrayOf("application/json", "text/plain", "application/octet-stream"))
+                openDocument.launch(mimeTypes(params.acceptTypes))
                 return true
             }
         }
@@ -127,6 +128,21 @@ class MainActivity : ComponentActivity() {
 
     @VisibleForTesting
     fun webViewForTest(): WebView = webView
+
+    /**
+     * Dateitypen für „Öffnen“ aus dem accept-Attribut der Seite (z. B. ".pdf,application/pdf").
+     * Sicherungen (JSON) zeigen manche Dateimanager als Text oder ohne Typ an; die bleiben wählbar.
+     */
+    private fun mimeTypes(accept: Array<String>?): Array<String> {
+        val types = accept.orEmpty()
+            .flatMap { it.split(",") }
+            .map { it.trim().lowercase() }
+            .filter { it.isNotEmpty() }
+            .mapNotNull { if (it.startsWith(".")) MimeTypeMap.getSingleton().getMimeTypeFromExtension(it.drop(1)) else it }
+            .toMutableSet()
+        if ("application/json" in types) types += listOf("text/plain", "application/octet-stream")
+        return if (types.isEmpty()) arrayOf("*/*") else types.toTypedArray()
+    }
 
     /** Für die Seite als window.MssAndroid sichtbar. */
     inner class Bridge {
