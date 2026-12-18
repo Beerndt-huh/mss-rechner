@@ -9,7 +9,7 @@ Abi-Rechner für die Mainzer Studienstufe in Rheinland-Pfalz (G9, Abitur ab 2027
 - Block II mit schriftlichen und mündlichen Prüfungen, BLL und Facharbeit
 - Abiturdurchschnittsnote, Schritt für Schritt
 - Einzelnoten (Kursarbeiten, andere Leistungen) als Schätzung der Halbjahrespunkte
-- Optionaler Sync zwischen Geräten über einen Code, ohne Konto und Ende-zu-Ende-verschlüsselt (sobald der Server läuft)
+- Optionaler Sync zwischen Geräten über einen Code, ohne Konto und Ende-zu-Ende-verschlüsselt
 
 Ohne Sync bleiben die Daten auf deinem Gerät, siehe [docs/DATENSCHUTZ.md](docs/DATENSCHUTZ.md). Ohne Gewähr: Verbindlich ist, was die Schule rechnet.
 Die Regeln und ihre Quellen stehen in [docs/REGELN.md](docs/REGELN.md), der Stand der Arbeit in

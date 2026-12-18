@@ -50,3 +50,5 @@ Benutzung und über den Knopf. Ein fremder Stand erscheint erst, wenn gerade nie
    gh workflow run Sync-Server -R Beerndt-huh/mss-rechner --ref main
    ```
 6. Die Adresse steht danach in der Zusammenfassung des Workflows und kommt in `src/app/config.js`.
+
+Läuft seit 18. Dezember 2026 unter <https://mss-sync.beerndt08.workers.dev>. Prüfen: `node server/check.mjs <Adresse>`.
