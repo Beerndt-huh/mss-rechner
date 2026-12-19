@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readPdf } from '../src/app/pdf.js';
 import { readNotan, buildImport, mergeImport, guessSubject, defaultColumns, semesterMap } from '../src/app/notan.js';
-import { demoState, emptyState, normalize } from '../src/app/state.js';
+import { demoState, emptyState, normalize, detailEstimate } from '../src/app/state.js';
 import { evaluate } from '../src/app/evaluate.js';
 import { notanPdf, sampleNotan } from './notanFixture.js';
 
@@ -48,8 +48,13 @@ test('Übernahme: 11/1 fällt weg, Leistungs- und Prüfungsfächer, Einzelnoten 
   const m = named(state, 'Mathematik');
   assert.deepEqual([m.level, m.exam], ['LF', null]);
   assert.deepEqual(m.points, [11, 13, 14, null]);
-  assert.deepEqual(m.details[0], { exams: [10, 12], others: [11, 13, 9, 14, 12], kinds: ['misc', 'misc', 'misc', 'misc', 'misc'] });
-  assert.deepEqual(m.details[3], { exams: [12], others: [14], kinds: ['misc'] });
+  const misc = (n) => Array(n).fill('misc');
+  const one = (n) => Array(n).fill(1);
+  assert.deepEqual(m.details[0], { exams: [10, 12], others: [11, 13, 9, 14, 12], kinds: misc(5), examW: one(2), otherW: one(5) });
+  assert.deepEqual(m.details[3], { exams: [12], others: [14], kinds: ['misc'], examW: [1], otherW: [1] });
+  const bio = named(state, 'Biologie');
+  assert.deepEqual(bio.details[0].otherW, [1, 0.5, 1], 'Gewicht 0,5x aus Notan');
+  assert.equal(detailEstimate(bio, 0).value.toFixed(2), '7.40', '(7 + 2 · 19 / 2,5) / 3');
   assert.equal(state.exams[m.id].written, 12);
   const sk = named(state, 'Sozialkunde');
   assert.deepEqual([sk.level, sk.exam, state.exams[sk.id].oral], ['GF', 4, 10]);
@@ -57,10 +62,10 @@ test('Übernahme: 11/1 fällt weg, Leistungs- und Prüfungsfächer, Einzelnoten 
   assert.equal(sk.details[1].kinds.length, 2);
   const sport = named(state, 'Sport');
   assert.deepEqual(sport.taken, [true, true, false, false]);
-  assert.deepEqual(sport.details[0], { exams: [], others: [12, 14], kinds: ['misc', 'misc'] }, 'Sport-GF ohne Kursarbeiten');
+  assert.deepEqual(sport.details[0], { exams: [], others: [12, 14], kinds: misc(2), examW: [], otherW: one(2) }, 'Sport-GF ohne Kursarbeiten');
   assert.equal(named(state, 'Deutsch').level, 'LF');
   assert.ok(notes.some((n) => /11\/1/.test(n)));
-  assert.ok(notes.some((n) => /0,5x/.test(n)));
+  assert.ok(!notes.some((n) => /0,5x/.test(n)), 'Gewichte kommen jetzt mit');
   assert.ok(notes.some((n) => /Sport/.test(n)));
   assert.ok(!notes.some((n) => /Englisch/.test(n)));
   assert.ok(evaluate(state), 'rechnet');
@@ -75,7 +80,7 @@ test('Übernahme: Spalten selbst zuordnen, Art des Fachs ändern', async () => {
   assert.deepEqual(new Set(m.details[0].kinds), new Set(['hue']));
   const sk = named(state, 'Sozialkunde');
   assert.equal(sk.area, 'sonstiges');
-  assert.deepEqual(sk.details[1], { exams: [], others: [7], kinds: ['oral'] });
+  assert.deepEqual(sk.details[1], { exams: [], others: [7], kinds: ['oral'], examW: [], otherW: [1] });
   assert.deepEqual(sk.otherParts, []);
 });
 

@@ -91,10 +91,11 @@ export function parseNotanPages(pages) {
     if (mode.kind === 'hj' && row.length === mode.cols.length + 2) {
       const s = subject(first);
       const last = row.at(-1).text;
-      const full = /^(\d{1,2}) \((?:[\d,]+|-)\)$/.exec(last);
+      const full = /^(\d{1,2}) \(([\d,]+|-)\)$/.exec(last);
       const cols = {};
       mode.cols.forEach((c, k) => { cols[c] = grades(row[k + 1].text); });
-      s.sems.set(mode.hj, { points: full ? point(full[1]) : null, avg: full ? null : decimal(last), cols });
+      // avg: Notans Schnitt aus den Einzelnoten (in Klammern oder allein, solange das Halbjahr offen ist)
+      s.sems.set(mode.hj, { points: full ? point(full[1]) : null, avg: decimal(full ? full[2] : last), cols });
     } else if (mode.kind === 'block2') {
       const m = /^P(\d)\s+(.+)$/.exec(first);
       if (m && row.length >= 3) {
@@ -172,7 +173,6 @@ export function buildImport(parsed, choices = {}) {
   const examByName = new Map(parsed.exams.map((e) => [e.name.toLowerCase(), e]));
   const state = emptyState();
   const notes = [];
-  let weighted = 0;
   let sportMoved = false;
   for (const raw of parsed.subjects.values()) {
     const g = guessSubject(raw.name);
@@ -193,14 +193,13 @@ export function buildImport(parsed, choices = {}) {
       for (const [col, list] of Object.entries(sem.cols)) {
         let target = columns[col] ?? 'skip';
         if (target === 'skip' || !list.length) continue;
-        weighted += list.filter((x) => x.w !== 1).length;
         if (target === 'exams' && area === AREA.SPORT && s.level === LEVEL.GF) { target = 'misc'; sportMoved = true; }
-        if (target === 'exams') { d.exams.push(...list.map((x) => x.p)); continue; }
+        if (target === 'exams') { for (const x of list) { d.exams.push(x.p); d.examW.push(x.w); } continue; }
         if (target === 'new') {
           if (!newParts.has(col)) newParts.set(col, { id: newId(), name: col });
           target = newParts.get(col).id;
         }
-        for (const x of list) { d.others.push(x.p); d.kinds.push(target); }
+        for (const x of list) { d.others.push(x.p); d.kinds.push(target); d.otherW.push(x.w); }
       }
     }
     s.otherParts = [...newParts.values()];
@@ -214,7 +213,6 @@ export function buildImport(parsed, choices = {}) {
   state.subjects.sort((a, b) => (a.level === b.level ? 0 : a.level === LEVEL.LF ? -1 : 1) || (a.level === LEVEL.LF ? rank(a) - rank(b) : 0));
   const skipped = [...semesters.keys()].length < parsed.total;
   if (skipped) notes.push(`Das 1. Halbjahr aus Notan (11/1) zählt nicht zur Qualifikationsphase und wird nicht übernommen.`);
-  if (weighted) notes.push(`${weighted === 1 ? 'Eine Note hat' : `${weighted} Noten haben`} in Notan ein eigenes Gewicht (z. B. 0,5x). Hier zählt ${weighted === 1 ? 'sie' : 'jede'} wie eine normale Note.`);
   if (sportMoved) notes.push('Im Grundfach Sport gibt es keine Kursarbeiten; diese Noten kommen dort zu „Sonstiges“.');
   if (!parsed.exams.length) notes.push('Die PDF nennt keine Prüfungsfächer. Prüf unter „Fächer“ deine Leistungsfächer und dein 4. Prüfungsfach.');
   notes.push('Facharbeit und Besondere Lernleistung stehen nicht in der PDF; trag sie bei Bedarf unter „Fächer“ ein.');
@@ -242,7 +240,7 @@ export function mergeImport(current, imported, parsed) {
       mine.taken[i] = true;
       if (s.points[i] !== null) mine.points[i] = s.points[i];
       const d = s.details[i];
-      mine.details[i] = { exams: [...d.exams], others: [...d.others], kinds: d.kinds.map(partId) };
+      mine.details[i] = { ...structuredClone(d), kinds: d.kinds.map(partId) };
     }
     if (imported.exams[s.id]) next.exams[mine.id] = imported.exams[s.id];
   }
