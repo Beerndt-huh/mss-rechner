@@ -1,6 +1,6 @@
 import { h, fmt1, parsePoints } from '../dom.js';
 import { state, update } from '../store.js';
-import { examNumbers, toCoreProfile, detailEstimate, partsOf, newId } from '../state.js';
+import { examNumbers, toCoreProfile, detailEstimate, partsOf, newId, GRADE_WEIGHTS } from '../state.js';
 import { examRows } from '../evaluate.js';
 import { AREA, LEVEL, SEMESTERS } from '../../core/rules.js';
 
@@ -12,13 +12,17 @@ let picked = null; // angetippte Einzelnote: { id, i, list: 'exams'|'others', k 
 const isPicked = (s, i, list, k) => picked?.id === s.id && picked.i === i && picked.list === list && picked.k === k;
 
 /** Eine Einzelnote; Antippen öffnet darunter die Leiste zum Ändern. */
+const weightsOf = (d, list) => (list === 'exams' ? d.examW : d.otherW);
+const fmtWeight = (w) => `${String(w).replace('.', ',')}×`;
+
 function chip(s, i, list, k, pt, label) {
   const on = isPicked(s, i, list, k);
+  const w = weightsOf(s.details[i], list)[k] ?? 1;
   return h('button', {
     type: 'button', class: `grade-chip${on ? ' on' : ''}`, 'aria-pressed': String(on),
-    'aria-label': `${label}${pt} Punkte, bearbeiten`,
+    'aria-label': `${label}${pt} Punkte${w !== 1 ? `, Gewicht ${fmtWeight(w)}` : ''}, bearbeiten`,
     onClick: () => { picked = on ? null : { id: s.id, i, list, k }; update(() => {}); },
-  }, String(pt));
+  }, String(pt), w !== 1 ? h('span', { class: 'chip-weight' }, fmtWeight(w)) : null);
 }
 
 /** Leiste unter einer angetippten Note: Teil wechseln, Punkte ändern, entfernen. */
@@ -32,6 +36,11 @@ function gradeEditor(s, i, list) {
       class: 'part-select', 'aria-label': 'Teil dieser Note',
       onChange: (ev) => update(() => { d.kinds[k] = ev.target.value; }),
     }, partsOf(s).map((p) => h('option', { value: p.id, selected: p.id === d.kinds[k] }, p.name))) : null,
+    h('select', {
+      class: 'weight-select', 'aria-label': 'Gewicht dieser Note',
+      onChange: (ev) => update(() => { weightsOf(d, list)[k] = Number(ev.target.value); }),
+    }, [...new Set([...GRADE_WEIGHTS, weightsOf(d, list)[k] ?? 1])].sort((a, b) => a - b)
+      .map((w) => h('option', { value: w, selected: w === (weightsOf(d, list)[k] ?? 1) }, w === 1 ? 'zählt 1×' : `zählt ${fmtWeight(w)}`))),
     h('input', {
       class: 'points', type: 'text', inputmode: 'numeric', maxlength: '2', autocomplete: 'off',
       value: d[list][k], 'aria-label': 'Punkte dieser Note',
@@ -45,7 +54,7 @@ function gradeEditor(s, i, list) {
       type: 'button', class: 'button danger small-button',
       onClick: () => {
         picked = null;
-        update(() => { d[list].splice(k, 1); if (list === 'others') d.kinds.splice(k, 1); });
+        update(() => { d[list].splice(k, 1); weightsOf(d, list).splice(k, 1); if (list === 'others') d.kinds.splice(k, 1); });
       },
     }, 'Entfernen'),
     h('button', { type: 'button', class: 'button secondary small-button', onClick: close }, 'Fertig'));
@@ -282,7 +291,7 @@ function othersList(s, i, e) {
     const v = parsePoints(input.value);
     input.classList.toggle('bad', v === undefined);
     if (v === undefined || v === null) return;
-    update(() => { d.others.push(v); d.kinds.push(kind.value); });
+    update(() => { d.others.push(v); d.kinds.push(kind.value); d.otherW.push(1); });
     document.querySelector(`[data-key="${key}"]`)?.focus();
   };
   const input = h('input', {
@@ -295,11 +304,11 @@ function othersList(s, i, e) {
   return h('div', { class: 'field' },
     h('span', { class: 'label' }, 'Andere Leistungen'),
     parts.filter((p) => groups.has(p.id)).map((p) => {
-      const xs = groups.get(p.id);
+      const group = groups.get(p.id);
       const w = s.otherWeights[p.id];
       return h('div', { class: 'part-group' },
         h('span', { class: 'part-head small' }, h('strong', null, p.name),
-          ` ∅ ${fmt1(xs.reduce((a, x) => a + x, 0) / xs.length)}`, Number.isInteger(w) ? ` · ${w} %` : ''),
+          ` ∅ ${fmt1(group.mean)}`, Number.isInteger(w) ? ` · ${w} %` : ''),
         h('div', { class: 'grade-list' }, d.others.map((pt, k) => (d.kinds[k] === p.id ? chip(s, i, 'others', k, pt, `${p.name}: `) : null))),
         picked?.list === 'others' && d.kinds[picked.k] === p.id ? gradeEditor(s, i, 'others') : null);
     }),
@@ -327,7 +336,7 @@ function renderDetails(s) {
           + 'Daraus schätzt der Rechner die Halbjahrespunkte. Die Zeugnisnote legt deine Lehrkraft fest; '
           + 'sobald du sie einträgst, zählt sie.'),
       h('p', { class: 'muted small' }, 'Tipp auf eine eingetragene Note, um sie einem anderen Teil zuzuordnen, '
-        + 'zu ändern oder zu entfernen.')),
+        + 'zu ändern, anders zu gewichten (z. B. 0,5×) oder zu entfernen.')),
     partsCard(s),
     // Neuestes Halbjahr zuerst: Einzelnoten trägt man meist fürs laufende Halbjahr ein.
     SEMESTERS.map((label, i) => (s.taken[i] ? semesterCard(s, i, label, sportGf) : null)).reverse(),
@@ -363,7 +372,7 @@ function gradeList(s, i, kind, title) {
     const v = parsePoints(input.value);
     input.classList.toggle('bad', v === undefined);
     if (v === undefined || v === null) return;
-    update(() => { list.push(v); });
+    update(() => { list.push(v); s.details[i].examW.push(1); });
     const again = document.querySelector(`[data-key="${key}"]`);
     again?.focus();
   };

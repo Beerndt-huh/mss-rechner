@@ -70,6 +70,10 @@ Fach). Wie die Teile zählen, legt die Lehrkraft fest; die App nimmt dafür Gewi
 Gewichte zählt jede Note gleich; fehlt das Gewicht für einen Teil mit Noten, ebenfalls (mit Hinweis). Teile ohne
 Noten im Halbjahr fallen heraus, die übrigen zählen im Verhältnis ihrer Gewichte.
 
+Jede einzelne Note kann zusätzlich ein eigenes Gewicht haben (0,25× bis 3×, Standard 1×), etwa eine Kursarbeit,
+die nur halb zählt. Innerhalb ihres Teils (und bei den Kursarbeiten) ergibt sich dann ein gewichteter Schnitt. Notan
+fügt solche Gewichte als „(0,5x)“ an die Note an; die Übernahme aus Notan liest sie mit.
+
 Die Zeugnisnote legt die Lehrkraft fest; die App zeigt das nur als Schätzung.
 
 ## Annahmen (in den Texten nicht eindeutig geregelt)

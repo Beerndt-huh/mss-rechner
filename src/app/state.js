@@ -5,7 +5,8 @@
 //   subjects: [{ id, name, area, level: 'LF'|'GF', exam: null|4|5,
 //                outsideHours, newLanguage, singleOnly,
 //                taken: [bool x4], points: [null|0..15 x4],          // Zeugnispunkte
-//                details: [{ exams: [0..15], others: [0..15], kinds: [Teil je others] } x4],  // Einzelnoten
+//                details: [{ exams: [0..15], others: [0..15], kinds: [Teil je others],      // Einzelnoten
+//                            examW: [Gewicht je Kursarbeit], otherW: [Gewicht je anderer Note] } x4],
 //                otherParts: [{ id, name }],            // eigene Teile der anderen Leistungen
 //                otherWeights: { [Teil]: 0..100 } }],  // Gewichte; fehlen sie, zählt jede Note gleich
 //   facharbeit: null | { subjectId, points },
@@ -17,7 +18,7 @@
 import { AREA, LEVEL } from '../core/rules.js';
 import { estimateSemester, othersAverage } from '../core/singleGrades.js';
 
-// Neue Felder hier? Dann auch DOC_VERSION in sync/engine.js erhöhen (zuletzt für otherParts/otherWeights/kinds), sonst verwerfen ältere Apps sie beim Sync.
+// Neue Felder hier? Dann auch DOC_VERSION in sync/engine.js erhöhen (zuletzt für examW/otherW), sonst verwerfen ältere Apps sie beim Sync.
 export const VERSION = 1;
 
 export function emptyState() {
@@ -37,7 +38,12 @@ export function makeSubject({ name, area, level = LEVEL.GF }) {
   };
 }
 
-export const emptyDetails = () => [0, 1, 2, 3].map(() => ({ exams: [], others: [], kinds: [] }));
+export const emptyDetail = () => ({ exams: [], others: [], kinds: [], examW: [], otherW: [] });
+export const emptyDetails = () => [0, 1, 2, 3].map(emptyDetail);
+
+/** Gewicht einer Einzelnote: 0,1 bis 10, sonst 1. */
+export const gradeWeight = (w) => (typeof w === 'number' && w >= 0.1 && w <= 10 ? Math.round(w * 100) / 100 : 1);
+export const GRADE_WEIGHTS = [0.25, 0.5, 1, 1.5, 2, 3];
 const MAX_SINGLE_GRADES = 30;
 const MAX_OTHER_GRADES = 60;
 const MAX_PARTS = 10;
@@ -73,15 +79,21 @@ function otherSetup(x) {
 }
 
 function details(d, known) {
-  const others = [];
-  const kinds = [];
-  (Array.isArray(d?.others) ? d.others : []).forEach((p, k) => {
-    if (!isPoint(p) || others.length >= MAX_OTHER_GRADES) return;
-    others.push(p);
-    const kind = Array.isArray(d.kinds) ? d.kinds[k] : null;
-    kinds.push(known.has(kind) ? kind : DEFAULT_PART);
+  const out = emptyDetail();
+  const at = (xs, k) => (Array.isArray(xs) ? xs[k] : undefined);
+  (Array.isArray(d?.exams) ? d.exams : []).forEach((p, k) => {
+    if (!isPoint(p) || out.exams.length >= MAX_SINGLE_GRADES) return;
+    out.exams.push(p);
+    out.examW.push(gradeWeight(at(d.examW, k)));
   });
-  return { exams: pointList(d?.exams), others, kinds };
+  (Array.isArray(d?.others) ? d.others : []).forEach((p, k) => {
+    if (!isPoint(p) || out.others.length >= MAX_OTHER_GRADES) return;
+    out.others.push(p);
+    const kind = at(d.kinds, k);
+    out.kinds.push(known.has(kind) ? kind : DEFAULT_PART);
+    out.otherW.push(gradeWeight(at(d.otherW, k)));
+  });
+  return out;
 }
 
 const four = (xs, fn, fallback) => [0, 1, 2, 3].map((i) => (Array.isArray(xs) ? fn(xs[i]) : fallback));
@@ -108,7 +120,7 @@ export function normalize(raw) {
     });
     const last = s.subjects.at(-1);
     const known = new Set(partsOf(last).map((p) => p.id));
-    last.details = four(x.details, (d) => details(d, known), null).map((d) => d ?? { exams: [], others: [], kinds: [] });
+    last.details = four(x.details, (d) => details(d, known), null).map((d) => d ?? emptyDetail());
   }
   const ids = new Set(s.subjects.map((x) => x.id));
   const work = (w) => (w && ids.has(w.subjectId) ? { subjectId: w.subjectId, points: isPoint(w.points) ? w.points : null } : null);
@@ -162,8 +174,10 @@ function roundedMean(xs) {
 /** Geschätzte Halbjahrespunkte aus den Einzelnoten eines Halbjahrs, oder null. */
 export function detailEstimate(s, i) {
   const d = s.details[i];
-  const others = othersAverage(d.others, d.kinds, s.otherWeights);
-  const e = estimateSemester({ level: s.level, newLanguage: s.newLanguage, exams: d.exams, others: d.others, othersValue: others?.value });
+  const others = othersAverage(d.others, d.kinds, s.otherWeights, d.otherW);
+  const e = estimateSemester({
+    level: s.level, newLanguage: s.newLanguage, exams: d.exams, examWeights: d.examW, others: d.others, othersValue: others?.value,
+  });
   return e && { ...e, others };
 }
 

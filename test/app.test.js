@@ -189,11 +189,11 @@ test('Einzelnoten fließen in den Fachschnitt für andere fehlende Halbjahre ein
 test('Einzelnoten werden gespeichert und geprüft geladen', () => {
   const s = demoState();
   s.subjects[0].details[2] = { exams: [9, 10], others: [12], kinds: ['hue'] };
-  assert.deepEqual(normalize(JSON.parse(JSON.stringify(s))).subjects[0].details[2], { exams: [9, 10], others: [12], kinds: ['hue'] });
+  assert.deepEqual(normalize(JSON.parse(JSON.stringify(s))).subjects[0].details[2], { exams: [9, 10], others: [12], kinds: ['hue'], examW: [1, 1], otherW: [1] });
   const raw = JSON.parse(JSON.stringify(s));
   raw.subjects[0].details = [{ exams: [3, 99, 'x'], others: null }];
-  const empty = { exams: [], others: [], kinds: [] };
-  assert.deepEqual(normalize(raw).subjects[0].details, [{ exams: [3], others: [], kinds: [] }, empty, empty, empty]);
+  const empty = { exams: [], others: [], kinds: [], examW: [], otherW: [] };
+  assert.deepEqual(normalize(raw).subjects[0].details, [{ ...empty, exams: [3], examW: [1] }, empty, empty, empty]);
   delete raw.subjects[1].details;
   assert.equal(normalize(raw).subjects[1].details.length, 4, 'ältere Daten ohne Einzelnoten');
 });
@@ -246,7 +246,7 @@ test('Teile der anderen Leistungen: ältere Daten, kaputte Teile, eigene Teile',
   delete x.otherParts; delete x.otherWeights;
   x.details[0] = { exams: [], others: [8, 99, 9] }; // ältere Version ohne Teile
   let [n] = normalize({ subjects: [x] }).subjects;
-  assert.deepEqual(n.details[0], { exams: [], others: [8, 9], kinds: ['misc', 'misc'] });
+  assert.deepEqual(n.details[0], { exams: [], others: [8, 9], kinds: ['misc', 'misc'], examW: [], otherW: [1, 1] });
   assert.deepEqual([n.otherParts, n.otherWeights], [[], {}]);
   x.otherParts = [{ id: 'p1', name: '  Praxis ' }, { id: 'oral', name: 'doppelt' }, { id: 'p2', name: '' }, { id: 'p1', name: 'noch mal' }];
   x.otherWeights = { oral: 50, p1: 25, hue: 101, nix: 10, test: 0 };
@@ -280,4 +280,26 @@ test('Teile mit Gewichten ändern die Schätzung', () => {
   m.otherWeights = { oral: 60, hue: 20, talk: 0, test: 20 };
   m.details[3].exams = [];
   assert.equal(detailEstimate(m, 3).value, (60 * 6 + 20 * 15) / 80);
+});
+
+test('Gewicht je Einzelnote: wie in Notan, mit Teilen, alte Daten, Grenzen', () => {
+  const s = demoState();
+  const musik = s.subjects.find((x) => x.name === 'Musik'); // Grundfach 1 : 2
+  // Zahlen aus einer Notan-Übersicht: 15 | 14 / 10 (0,5x) / 10 / 12 -> Notan zeigt 12,81
+  musik.details[2] = { exams: [15], examW: [1], others: [14, 10, 10, 12], otherW: [1, 0.5, 1, 1], kinds: ['misc', 'misc', 'misc', 'misc'] };
+  assert.equal(detailEstimate(musik, 2).value.toFixed(2), '12.81');
+  musik.details[2].examW = [2];
+  musik.details[2].exams = [15, 9]; // (2·15 + 9) / 3 = 13
+  musik.details[2].examW = [2, 1];
+  assert.equal(detailEstimate(musik, 2).value, (13 + 2 * (41 / 3.5)) / 3);
+  // Gewicht innerhalb eines Teils, Teile nach Gewicht
+  musik.otherWeights = { oral: 50, hue: 50 };
+  musik.details[2] = { exams: [], examW: [], others: [12, 6, 15], otherW: [1, 2, 1], kinds: ['oral', 'oral', 'hue'] };
+  assert.equal(detailEstimate(musik, 2).value, 0.5 * (24 / 3) + 0.5 * 15);
+  assert.equal(detailEstimate(musik, 2).others.groups.get('oral').mean, 8);
+  // Laden: fehlende oder kaputte Gewichte werden 1, Grenzen 0,1 bis 10
+  const raw = JSON.parse(JSON.stringify(s));
+  raw.subjects[0].details[0] = { exams: [9, 'x', 10], examW: [0.5, 3, 'y'], others: [8], otherW: [20] };
+  const [n] = normalize(raw).subjects;
+  assert.deepEqual([n.details[0].examW, n.details[0].otherW], [[0.5, 1], [1]]);
 });
