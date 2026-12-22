@@ -83,6 +83,7 @@ a { color: var(--accent); }
 
 main { max-width: 640px; margin: 0 auto; padding: 4px 12px; }
 .stack { display: grid; gap: 12px; }
+.stack > * { min-width: 0; } /* sonst wächst eine Karte mit breitem Inhalt über den Bildschirm hinaus */
 
 .card {
   background: var(--card);
@@ -224,6 +225,16 @@ table { border-collapse: collapse; width: 100%; }
 .grades th[scope="row"] { text-align: left; padding-left: 16px; max-width: 7.5rem; }
 .grades th[scope="row"] .subject-name {
   display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500;
+  max-width: 7.5rem; /* max-width an der Zelle selbst ignorieren Browser in Tabellen */
+}
+@media (max-width: 400px) {
+  .grades th[scope="row"], .grades thead th:first-child { padding-left: 12px; }
+  .grades th[scope="row"] .subject-name { max-width: 6rem; }
+  .grades td.avg, .grades thead th:last-child { padding-right: 10px; }
+  .grades input.points { width: 2.4rem; }
+}
+@media (max-width: 340px) {
+  .grades th[scope="row"] .subject-name { max-width: 5rem; }
 }
 .grades tr.lf th[scope="row"] { background: linear-gradient(var(--accent), var(--accent)) left center / 3px 70% no-repeat; }
 .grades td.off { color: var(--muted); }
@@ -503,7 +514,7 @@ label.button { text-align: center; }
 /* Termine aus dem Schulplan */
 .school-dates { margin: 12px 0; padding: 10px 12px; border-radius: 10px; background: var(--accent-soft); }
 .school-dates .school-head { margin: 0 0 6px; font-weight: 600; }
-.school-dates .school-select { width: auto; flex: 1 1 12rem; font-size: 16px; background: var(--card); }
+.school-dates .school-select { width: auto; flex: 1 1 12rem; min-width: 0; max-width: 100%; font-size: 16px; background: var(--card); }
 .school-dates p.small { margin: 6px 0 0; }
 /* Mündliche Prüfung */
 .oral.rescue { box-shadow: var(--shadow), 0 0 0 2px var(--accent); }
