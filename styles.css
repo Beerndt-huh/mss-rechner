@@ -499,3 +499,30 @@ label.button { text-align: center; }
   .date-add input[type="text"] { grid-column: 1 / -1; }
   .date-list li { grid-template-columns: 6.2rem 1fr auto; }
 }
+
+/* Rückgängig */
+.toast-region {
+  position: fixed; z-index: 4; pointer-events: none;
+  left: max(12px, env(safe-area-inset-left)); right: max(12px, env(safe-area-inset-right));
+  bottom: calc(var(--tabs-h) + env(safe-area-inset-bottom) + var(--space-3));
+  display: flex; justify-content: center;
+}
+.toast {
+  pointer-events: auto; width: 100%; max-width: 560px;
+  display: flex; align-items: center; gap: var(--space-3);
+  padding: 6px 6px 6px var(--space-4); min-height: 52px;
+  background: var(--card); color: var(--text); border-radius: var(--radius);
+  border-left: 4px solid var(--accent);
+  box-shadow: var(--shadow), 0 0 0 1px var(--card-edge), 0 10px 30px -10px rgb(0 0 0 / 0.35);
+  font-size: 0.9rem; animation: toast-in 0.2s ease-out;
+}
+.toast-text { flex: 1; min-width: 0; padding: 6px 0; }
+.toast-action {
+  flex: none; min-height: 44px; padding: 0 var(--space-4); border: 0; border-radius: var(--radius-sm);
+  background: var(--accent-soft); color: var(--accent); font: inherit; font-weight: 700; cursor: pointer;
+}
+.toast-action:hover { background: color-mix(in srgb, var(--accent) 18%, var(--accent-soft)); }
+.toast-action:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.toast:not(:has(.toast-action)) { padding-right: var(--space-4); }
+@keyframes toast-in { from { transform: translateY(12px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .toast { animation: none; } }

@@ -36,7 +36,7 @@ function apply() {
     && !confirm(`Deine jetzigen Fächer und Noten durch ${n} Fächer aus Notan ersetzen?`)) return;
   preview = null;
   message = { text: `Aus Notan übernommen: ${n} ${n === 1 ? 'Fach' : 'Fächer'}. Prüf unter „Fächer“ kurz die Einstellungen.`, ok: true };
-  replace(mode === 'replace' ? imported : mergeImport(state, imported, parsed));
+  replace(mode === 'replace' ? imported : mergeImport(state, imported, parsed), { undo: 'Aus Notan übernommen' });
 }
 
 export function notanCard() {

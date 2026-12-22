@@ -27,6 +27,7 @@ Hosting: GitHub Pages. APK: dünne Android-WebView-Hülle, gebaut in GitHub Acti
 | 12 | „Was brauche ich?“ je Halbjahr ohne Zeugnispunkte: Ziel (1–15 P., Vorgabe Schätzung + 1, nur im Speicher) wählen; die App zeigt die nötige Punktzahl der nächsten Kursarbeit und der nächsten anderen Leistung (bei Gewichten je Teil), „schon sicher“ oder „nicht erreichbar“ (`src/core/needed.js`) | erledigt |
 | 13 | „Wo lohnt sich Lernen?“ im Ergebnis: offene Kurse und Prüfungen nach ihrer Wirkung (+1/+3 Punkte → Abipunkte, mit echter Neuberechnung) sortiert, Ausprobieren ohne Speichern (`src/app/leverage.js`) | erledigt |
 | 14 | Prüfungstermine: Datum (Uhrzeit und Raum freiwillig) je Prüfung (schriftlich PF 1–3, mündlich PF 1–5) und eigene Termine unter „Noten“; Countdown zur nächsten Prüfung oben in „Noten“ und im „Ergebnis“ unter dem Abischnitt; Export als .ics-Kalenderdatei (`src/app/dates.js`, `src/app/views/datesCard.js`); Sync-Format 4 | erledigt |
+| 15 | Rückgängig: Nach Entfernen (Note, Fach, Teil, eigener Termin, Facharbeit/BLL), Sicherung laden, Notan-Übernahme und „Alle Daten löschen“ erscheint unten eine Meldung mit „Rückgängig“ (7 s, bleibt unter Zeiger/Fokus; auch Strg+Z). Verlauf nur im Speicher (`src/app/undo.js`, `src/app/toast.js`, `update`/`replace` mit `{ undo }` in `store.js`); gilt nur, solange seitdem nichts anderes geändert wurde, ein Stand vom Sync beendet ihn; das Rückgängig wird gespeichert und abgeglichen wie eine Änderung. Nachfragen beim Entfernen einer Note oder eines Teils entfallen | erledigt |
 
 Die Phasen 2–4 hatten Vorrang (schriftliche Prüfungen Anfang 2027); Phase 4 kam vor Phase 3.
 
@@ -50,7 +51,7 @@ eine richtige Prognose.
 - `index.html`, `styles.css`, `manifest.webmanifest`, `sw.js` (offline), `icons/`
 - `src/app/state.js`: Zustand, Laden/Prüfen gespeicherter Daten, Umwandlung für den Rechenkern (ohne DOM, getestet)
 - `src/app/evaluate.js`: alles für die Ergebnis-Ansicht (ohne DOM, getestet)
-- `src/app/store.js`: Speichern in `localStorage`; `?demo` lädt Beispieldaten und speichert nichts
+- `src/app/store.js`: Speichern in `localStorage`; `?demo` lädt Beispieldaten und speichert nichts; benannte Änderungen (`{ undo: '…' }`) lassen sich rückgängig machen (`src/app/undo.js`, Meldung in `src/app/toast.js`)
 - `src/app/views/`: die vier Ansichten Fächer, Noten, Ergebnis, Mehr
 - `src/app/dates.js`: Prüfungstermine, Countdown und .ics-Datei (ohne DOM, getestet)
 - `src/app/target.js`: Zielrechner; `src/app/leverage.js`: „Wo lohnt sich Lernen?“; `src/app/backup.js`: Sicherung; `src/app/version.js`: wird bei der Veröffentlichung gestempelt
