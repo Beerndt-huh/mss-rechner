@@ -35,6 +35,8 @@ export function evaluate(state) {
     state.subjects.map((s) => ({ id: s.id, courses: s.points.map((p, i) => (s.taken[i] ? p : null)) })),
     { onlyCounted, selection: blockOne.selection },
   );
+  // Dieselben Kurse samt Schätzungen, für den Notenverlauf.
+  const projected = semesterAverages(profile.subjects, { onlyCounted, selection: blockOne.selection });
   const exams = examRows(state, profile);
   const blockTwo = exams.missingFourth ? null : computeBlockTwo({
     exams: exams.rows.map((r) => ({ no: r.no, subjectId: r.subjectId, written: r.written, oral: r.oral })),
@@ -45,7 +47,7 @@ export function evaluate(state) {
     : null;
   const prognosis = estimated.size > 0 || exams.anyEstimated;
   return {
-    ready: true, problems: [], profile, estimated, blockOne, semesters, onlyCounted,
+    ready: true, problems: [], profile, estimated, blockOne, semesters, projected, onlyCounted,
     exams, blockTwo, abi, prognosis, checks: passChecks(blockOne, blockTwo),
   };
 }

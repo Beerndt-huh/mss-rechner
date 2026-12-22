@@ -5,6 +5,8 @@ import { targetNeeds } from '../target.js';
 import { leverageCard } from './leverageCard.js';
 import { oralCard } from './oralCard.js';
 import { countdown } from './datesCard.js';
+import { trendChart, trendLegend, trendChange } from './trendChart.js';
+import { semesterSeries } from '../chart.js';
 import { STATUS } from '../../core/blockOne.js';
 import { SEMESTERS, MAX_LOW_COURSES } from '../../core/rules.js';
 
@@ -178,6 +180,7 @@ function blockTwoTable(r) {
 
 function semestersCard(r) {
   const blocked = state.settings.onlyCounted && !r.onlyCounted;
+  const series = semesterSeries(r.semesters, r.projected);
   return h('section', { class: 'card' },
     h('h2', null, 'Schnitt je Halbjahr'),
     h('div', { class: 'segmented wide', role: 'group', 'aria-label': 'Welche Kurse' },
@@ -186,17 +189,28 @@ function semestersCard(r) {
         onClick: () => update((st) => { st.settings.onlyCounted = v; }),
       }, label))),
     blocked ? h('p', { class: 'warn small' }, 'Solange Block I nicht berechnet werden kann, zählen alle Kurse.') : null,
-    h('table', { class: 'semesters' },
-      h('thead', null, h('tr', null,
-        h('th', { scope: 'col' }, 'Halbjahr'), h('th', { scope: 'col' }, 'Punkte'),
-        h('th', { scope: 'col' }, 'Note'), h('th', { scope: 'col' }, 'Kurse'))),
-      h('tbody', null, r.semesters.map((s) => h('tr', null,
-        h('th', { scope: 'row' }, s.semester),
-        h('td', { class: 'num strong' }, fmt1(s.average)),
-        h('td', { class: 'num' }, s.grade === null ? '–' : fmt1(Math.max(1, s.grade))),
-        h('td', { class: 'num muted' }, s.courses || '–'))))),
-    h('p', { class: 'muted small' }, 'Nur eingetragene Punkte zählen, keine Schätzungen. Note = (17 − Punkte) / 3.'),
+    h('div', { class: 'trend-split' },
+      h('figure', { class: 'trend-figure' },
+        trendChart(series, { title: 'Notenverlauf, Schnitt je Halbjahr', estimatedWord: 'mit Schätzungen' }),
+        h('figcaption', null, trendChange(series), trendLegend(series))),
+      semestersTable(r)),
+    h('p', { class: 'muted small' }, 'Die Tabelle zählt nur eingetragene Punkte, keine Schätzungen. '
+      + (series.some((p) => p.estimated) ? 'Im Diagramm stehen hohle Punkte für Halbjahre, in denen noch Punkte fehlen; '
+        + 'sie enthalten die Schätzungen, mit denen der Rechner arbeitet. ' : '')
+      + 'Note = (17 − Punkte) / 3.'),
   );
+}
+
+function semestersTable(r) {
+  return h('table', { class: 'semesters' },
+    h('thead', null, h('tr', null,
+      h('th', { scope: 'col' }, 'Halbjahr'), h('th', { scope: 'col' }, 'Punkte'),
+      h('th', { scope: 'col' }, 'Note'), h('th', { scope: 'col' }, 'Kurse'))),
+    h('tbody', null, r.semesters.map((s) => h('tr', null,
+      h('th', { scope: 'row' }, s.semester),
+      h('td', { class: 'num strong' }, fmt1(s.average)),
+      h('td', { class: 'num' }, s.grade === null ? '–' : fmt1(Math.max(1, s.grade))),
+      h('td', { class: 'num muted' }, s.courses || '–')))));
 }
 
 function coursesCard(r) {
