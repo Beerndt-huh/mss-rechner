@@ -76,6 +76,20 @@ fügt solche Gewichte als „(0,5x)“ an die Note an; die Übernahme aus Notan 
 
 Die Zeugnisnote legt die Lehrkraft fest; die App zeigt das nur als Schätzung.
 
+### Was brauche ich? (Ziel je Halbjahr)
+
+Für ein Halbjahr ohne Zeugnispunkte lässt sich ein Ziel wählen. Die App rechnet mit genau einer weiteren Note, die
+einfach zählt (Gewicht 1×), und probiert 0 bis 15 Punkte durch: Für jede mögliche Note bildet sie die Schätzung wie
+oben neu, also mit derselben Rundung (ab ,5 aufgerundet), und nimmt die kleinste Note, mit der die Schätzung das Ziel
+erreicht. Die Schätzung steigt mit der Note, daher ist das genau die Grenze.
+
+- Kursarbeit: die Note kommt zu den Kursarbeiten.
+- Andere Leistungen: Zählen die Teile nach Gewicht (alle Teile mit Noten haben ein Gewicht), gibt es eine Zeile je
+  Teil mit Gewicht über 0; eine erste Note in einem Teil zählt dann mit dem vollen Gewicht des Teils. Sonst zählt jede
+  andere Leistung gleich und es gibt eine Zeile.
+- „schon sicher“: das Ziel ist auch mit 0 Punkten erreicht. „nicht erreichbar“: auch 15 Punkte reichen nicht; die
+  App nennt dann, was mit 15 herauskäme.
+
 ## Annahmen (in den Texten nicht eindeutig geregelt)
 
 1. **Rundung in Block II je Fach.** Die Broschüre rundet „das Gesamtergebnis“, ihre Beispieltabellen zeigen
