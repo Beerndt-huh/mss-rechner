@@ -25,6 +25,7 @@ Hosting: GitHub Pages. APK: dünne Android-WebView-Hülle, gebaut in GitHub Acti
 | 10 | Übernahme aus Notan: Notenübersicht (PDF) wird auf dem Gerät gelesen (`src/app/pdf.js`, `src/app/notan.js`); Notan-Halbjahre 2–5 → 11/2–13, Zeugnispunkte, Einzelnoten je Spalte (selbst zuordenbar), Leistungs- und Prüfungsfächer aus Block 2; ersetzen oder in gleichnamige Fächer übernehmen | erledigt |
 | 11 | Gewicht je Einzelnote (z. B. 0,5×), in der Bearbeiten-Leiste wählbar und aus Notan übernommen; Sync-Format 3 | erledigt |
 | 12 | „Was brauche ich?“ je Halbjahr ohne Zeugnispunkte: Ziel (1–15 P., Vorgabe Schätzung + 1, nur im Speicher) wählen; die App zeigt die nötige Punktzahl der nächsten Kursarbeit und der nächsten anderen Leistung (bei Gewichten je Teil), „schon sicher“ oder „nicht erreichbar“ (`src/core/needed.js`) | erledigt |
+| 13 | „Wo lohnt sich Lernen?“ im Ergebnis: offene Kurse und Prüfungen nach ihrer Wirkung (+1/+3 Punkte → Abipunkte, mit echter Neuberechnung) sortiert, Ausprobieren ohne Speichern (`src/app/leverage.js`) | erledigt |
 
 Die Phasen 2–4 hatten Vorrang (schriftliche Prüfungen Anfang 2027); Phase 4 kam vor Phase 3.
 
@@ -50,7 +51,7 @@ eine richtige Prognose.
 - `src/app/evaluate.js`: alles für die Ergebnis-Ansicht (ohne DOM, getestet)
 - `src/app/store.js`: Speichern in `localStorage`; `?demo` lädt Beispieldaten und speichert nichts
 - `src/app/views/`: die vier Ansichten Fächer, Noten, Ergebnis, Mehr
-- `src/app/target.js`: Zielrechner; `src/app/backup.js`: Sicherung; `src/app/version.js`: wird bei der Veröffentlichung gestempelt
+- `src/app/target.js`: Zielrechner; `src/app/leverage.js`: „Wo lohnt sich Lernen?“; `src/app/backup.js`: Sicherung; `src/app/version.js`: wird bei der Veröffentlichung gestempelt
 - `src/app/sync/`: Sync (Code und Verschlüsselung, Zusammenführen, Ablauf, Anbindung); `server/`: Sync-Server
 - `android/`: WebView-Hülle; lädt die Seite aus den Assets unter `https://appassets.androidplatform.net/assets/web/`,
   `window.MssAndroid.saveFile` speichert Sicherungen, die Dateiauswahl lädt sie; kein Service Worker in der App

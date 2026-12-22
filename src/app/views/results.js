@@ -2,6 +2,7 @@ import { h, fmt1 } from '../dom.js';
 import { state, update } from '../store.js';
 import { evaluate } from '../evaluate.js';
 import { targetNeeds } from '../target.js';
+import { leverageCard } from './leverageCard.js';
 import { STATUS } from '../../core/blockOne.js';
 import { SEMESTERS, MAX_LOW_COURSES } from '../../core/rules.js';
 
@@ -16,6 +17,7 @@ export function renderResults() {
   return h('div', { class: 'stack' },
     abiCard(r),
     targetCard(r),
+    leverageCard(r),
     stepsCard(r),
     semestersCard(r),
     coursesCard(r),
