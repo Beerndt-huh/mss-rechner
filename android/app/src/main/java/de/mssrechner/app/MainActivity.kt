@@ -37,9 +37,18 @@ class MainActivity : ComponentActivity() {
     private var fileCallback: ValueCallback<Array<Uri>>? = null
 
     private val createDocument = registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        writePending(uri)
+    }
+
+    // Eigener Typ, sonst hängt Android an „abitur-termine.ics“ noch „.json“ an.
+    private val createCalendar = registerForActivityResult(ActivityResultContracts.CreateDocument("text/calendar")) { uri ->
+        writePending(uri)
+    }
+
+    private fun writePending(uri: Uri?) {
         val text = pendingSave
         pendingSave = null
-        if (uri == null || text == null) return@registerForActivityResult
+        if (uri == null || text == null) return
         val ok = runCatching {
             contentResolver.openOutputStream(uri)?.use { it.write(text.toByteArray(Charsets.UTF_8)) } ?: error("kein Ziel")
         }.isSuccess
@@ -152,6 +161,15 @@ class MainActivity : ComponentActivity() {
             runOnUiThread {
                 pendingSave = text
                 createDocument.launch(name)
+            }
+        }
+
+        /** Speichert eine Kalenderdatei (.ics); Ergebnis wie bei saveFile über window.mssSaved(ok). */
+        @JavascriptInterface
+        fun saveCalendar(name: String, text: String) {
+            runOnUiThread {
+                pendingSave = text
+                createCalendar.launch(name)
             }
         }
     }

@@ -2,6 +2,7 @@ import { h, fmt1, parsePoints } from '../dom.js';
 import { state, update } from '../store.js';
 import { CATALOG, findInCatalog, AREA_LABEL } from '../catalog.js';
 import { makeSubject, examNumbers, setupProblems } from '../state.js';
+import { dropSubjectDates } from '../dates.js';
 import { checklist } from '../evaluate.js';
 import { inAndroidApp } from './more.js';
 import { available as syncAvailable } from '../sync/index.js';
@@ -156,6 +157,7 @@ function removeSubject(s) {
     if (st.facharbeit?.subjectId === s.id) st.facharbeit = null;
     if (st.bll?.subjectId === s.id) st.bll = null;
     delete st.exams[s.id];
+    dropSubjectDates(st.dates, s.id);
   });
 }
 

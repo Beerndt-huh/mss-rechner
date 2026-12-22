@@ -2,6 +2,7 @@ import { h, fmt1, parsePoints } from '../dom.js';
 import { state, update } from '../store.js';
 import { examNumbers, toCoreProfile, detailEstimate, partsOf, newId, GRADE_WEIGHTS } from '../state.js';
 import { examRows } from '../evaluate.js';
+import { countdown, datesCard } from './datesCard.js';
 import { AREA, LEVEL, SEMESTERS } from '../../core/rules.js';
 import { neededGrades } from '../../core/needed.js';
 
@@ -83,6 +84,7 @@ export function renderGrades() {
   );
 
   return h('div', { class: 'stack' },
+    countdown('strip'),
     h('section', { class: 'card flush' },
       h('div', { class: 'card-pad' },
         h('h2', null, 'Punkte je Halbjahr'),
@@ -93,6 +95,7 @@ export function renderGrades() {
     ),
     state.facharbeit ? facharbeitCard() : null,
     examsCard(profile),
+    datesCard(),
   );
 }
 

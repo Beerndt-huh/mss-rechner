@@ -3,19 +3,23 @@ import { state, update } from '../store.js';
 import { evaluate } from '../evaluate.js';
 import { targetNeeds } from '../target.js';
 import { leverageCard } from './leverageCard.js';
+import { countdown } from './datesCard.js';
 import { STATUS } from '../../core/blockOne.js';
 import { SEMESTERS, MAX_LOW_COURSES } from '../../core/rules.js';
 
 export function renderResults() {
   const r = evaluate(state);
   if (!r.ready) {
-    return h('section', { class: 'card' },
-      h('h2', null, 'Ergebnis'),
-      h('p', null, 'Damit der Rechner loslegen kann:'),
-      h('ul', { class: 'todo' }, r.problems.map((p) => h('li', null, p))));
+    return h('div', { class: 'stack' },
+      countdown('card'),
+      h('section', { class: 'card' },
+        h('h2', null, 'Ergebnis'),
+        h('p', null, 'Damit der Rechner loslegen kann:'),
+        h('ul', { class: 'todo' }, r.problems.map((p) => h('li', null, p)))));
   }
   return h('div', { class: 'stack' },
     abiCard(r),
+    countdown('card'),
     targetCard(r),
     leverageCard(r),
     stepsCard(r),

@@ -31,7 +31,7 @@ function canApply() {
   if (quiet < 1500) return false;
   if ([...document.querySelectorAll('#view form input[type="text"]')].some((i) => i.value.trim())) return false;
   const el = document.activeElement;
-  if (el?.matches?.('input[type="text"], select')) {
+  if (el?.matches?.('input[type="text"], input[type="date"], input[type="time"], select')) {
     if (document.hasFocus() && quiet < 20000) return false;
     el.blur(); // übernimmt eine getippte Zahl, bevor das Feld neu gebaut wird
   }

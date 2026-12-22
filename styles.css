@@ -436,3 +436,66 @@ label.button { text-align: center; }
 .lever-gain strong.zero { color: var(--muted); }
 .lever-try .segmented { background: var(--card); }
 .lever-try .segmented button.on { background: var(--accent); color: var(--accent-text); }
+
+/* Prüfungstermine */
+.countdown-head { display: flex; gap: 12px; align-items: center; min-width: 0; }
+.countdown-days {
+  flex: none; display: grid; place-items: center; align-content: center; min-width: 3.6rem; height: 3.6rem; padding: 0 6px;
+  border-radius: 12px; background: var(--accent); color: var(--accent-text); line-height: 1.05;
+}
+.countdown-days strong { font-size: 1.5rem; font-weight: 750; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.countdown-days strong.word { font-size: 0.95rem; }
+.countdown-days span { font-size: 0.7rem; font-weight: 600; }
+.countdown-text { display: grid; min-width: 0; }
+.countdown-kicker { font-size: 0.75rem; font-weight: 600; color: var(--accent); text-transform: uppercase; letter-spacing: 0.03em; }
+.countdown-what { font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.countdown-when { font-size: 0.875rem; color: var(--muted); }
+.countdown.strip {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; text-align: left;
+  border: 0; border-radius: var(--radius); padding: 10px 14px 10px 10px; background: var(--accent-soft); cursor: pointer;
+}
+.countdown.strip .countdown-days { min-width: 3rem; height: 3rem; }
+.countdown.strip .countdown-days strong { font-size: 1.25rem; }
+.countdown.strip .countdown-days strong.word { font-size: 0.8rem; }
+.card.countdown { background: var(--accent-soft); }
+.date-list { list-style: none; padding: 0; margin: 12px 0 4px; display: grid; }
+.date-list li {
+  display: grid; grid-template-columns: 7.5rem 1fr auto; gap: 8px; align-items: baseline;
+  padding: 7px 0; border-top: 1px solid color-mix(in srgb, var(--accent) 18%, transparent); font-size: 0.875rem;
+}
+.date-when { color: var(--muted); font-variant-numeric: tabular-nums; }
+.date-when small { display: block; font-size: 0.8rem; }
+.date-what { min-width: 0; overflow-wrap: anywhere; font-weight: 500; }
+.date-rel { color: var(--accent); font-size: 0.8rem; font-weight: 600; white-space: nowrap; }
+.date-list .date-rel { margin-left: auto; }
+.date-rel.past { color: var(--muted); font-weight: 400; }
+.dates { scroll-margin-top: 72px; }
+.dates-sub { font-size: 0.95rem; margin: 16px 0 4px; }
+.date-rows { list-style: none; padding: 0; margin: 8px 0 0; }
+.date-row {
+  padding: 10px 0; border-top: 1px solid var(--line);
+  display: grid; grid-template-columns: 1fr minmax(8.5rem, 11rem); gap: 6px 10px; align-items: center;
+}
+.date-label { display: grid; gap: 2px; min-width: 0; }
+.date-title { display: flex; gap: 8px; align-items: baseline; min-width: 0; }
+.date-title .badge { flex: none; }
+.date-meta { display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: center; font-size: 0.8rem; }
+.date-meta:empty { display: none; }
+.date-extra { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(6.5rem, 9rem) 1fr; gap: 6px; }
+.date-row.empty .date-extra { display: none; }
+.date-name { font-weight: 500; }
+.date-meta .button.danger { padding: 2px 4px; font-size: 0.8rem; }
+.date-add { display: grid; grid-template-columns: 1fr minmax(8.5rem, 11rem) auto; gap: 6px; margin-top: 8px; }
+.dates input[type="date"], .dates input[type="time"] {
+  background: var(--field); border: 1px solid transparent; border-radius: 10px;
+  padding: 8px 10px; min-height: 44px; width: 100%; min-width: 0;
+}
+.dates input[type="text"] { padding: 8px 10px; min-width: 0; }
+.dates input:disabled { opacity: 0.45; }
+.dates input.bad { border-color: var(--danger); }
+.dates-actions { margin-top: 14px; }
+@media (max-width: 420px) {
+  .date-add { grid-template-columns: 1fr auto; }
+  .date-add input[type="text"] { grid-column: 1 / -1; }
+  .date-list li { grid-template-columns: 6.2rem 1fr auto; }
+}
