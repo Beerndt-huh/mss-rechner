@@ -48,8 +48,10 @@ function abiCard(r) {
       r.prognosis ? h('span', { class: 'badge soft', title: 'Enthält geschätzte Werte' }, 'Prognose') : null),
     h('div', { class: 'grade' }, failed ? 'nicht bestanden' : a.grade),
     h('p', { class: 'grade-sub' }, `${a.total} von 900 Punkten`),
+    !failed && a.pointsToNextGrade !== null ? gradeProgress(a) : null,
     !failed && a.pointsToNextGrade !== null
-      ? h('p', { class: 'small' }, `Noch ${a.pointsToNextGrade} ${a.pointsToNextGrade === 1 ? 'Punkt' : 'Punkte'} bis zur ${nextGrade(a.tenths)}.`)
+      ? h('p', { class: 'small grade-next' }, 'Noch ', h('strong', null, `${a.pointsToNextGrade} ${a.pointsToNextGrade === 1 ? 'Punkt' : 'Punkte'}`),
+        ` bis zur ${nextGrade(a.tenths)}.`)
       : null,
     r.prognosis ? h('p', { class: 'muted small' }, 'Noch fehlende Punkte sind geschätzt: Kurse aus Einzelnoten oder deinem Fachschnitt, '
       + 'Prüfungen mit dem Schnitt deiner Kurse im Fach. Trag echte Ergebnisse unter „Noten“ ein.') : null,
@@ -95,6 +97,15 @@ function targetCard(r) {
       + (t.open ? ' Gerechnet mit gleich vielen Punkten in jeder offenen Prüfung.' : '')
       + (r.estimated.size ? ` Block I enthält noch ${r.estimated.size} geschätzte ${r.estimated.size === 1 ? 'Kurs' : 'Kurse'}.` : '')),
   );
+}
+
+/** Balken: wie weit die Punkte innerhalb der jetzigen Notenstufe schon in Richtung der nächsten reichen. */
+function gradeProgress(a) {
+  const span = a.rangeTo + 1 - a.rangeFrom;
+  const share = Math.min(1, Math.max(0, (a.total - a.rangeFrom) / span));
+  return h('div', { class: 'grade-progress', 'aria-hidden': 'true' },
+    h('div', { class: 'bar' }, h('span', { style: `width: ${(share * 100).toFixed(1)}%` })),
+    h('div', { class: 'ends' }, h('span', null, `${a.grade} ab ${a.rangeFrom}`), h('span', null, `${nextGrade(a.tenths)} ab ${a.rangeTo + 1}`)));
 }
 
 function nextGrade(tenths) {
