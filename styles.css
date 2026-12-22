@@ -98,6 +98,8 @@ main { max-width: 640px; margin: 0 auto; padding: 4px 12px; }
 .muted-card { background: transparent; box-shadow: none; border: 1px dashed var(--line); }
 
 .muted { color: var(--muted); }
+/* Wörter ohne Leerzeichen (lange Fachnamen, Dateinamen) umbrechen statt über den Rand zu laufen */
+.card, .toast, .banner { overflow-wrap: break-word; }
 .small { font-size: 0.875rem; }
 .warn { color: var(--warn); background: var(--warn-soft); padding: 8px 12px; border-radius: var(--radius-sm); }
 .note { color: var(--muted); border-left: 3px solid var(--accent); padding-left: 10px; }
@@ -170,11 +172,13 @@ input.bad { border-color: var(--danger); background: color-mix(in srgb, var(--da
 .button:disabled { opacity: 0.5; cursor: default; }
 
 .import-cols, .import-subjects { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
-.import-cols li { display: grid; grid-template-columns: 3rem 1fr; gap: 8px; align-items: center; }
-.import-subjects li { display: grid; gap: 2px; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+.import-cols li { display: grid; grid-template-columns: 3rem minmax(0, 1fr); gap: 8px; align-items: center; }
+.import-subjects li { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+.import-subjects .row { flex-wrap: wrap; } /* Auswahl unter den Namen, wenn beides nicht in eine Zeile passt */
+.import-subjects .row > span { min-width: 0; overflow-wrap: anywhere; }
 .import-subjects li:last-child { border-bottom: 0; }
 .import-subjects .badge { margin-left: 6px; }
-.import-area { width: auto; max-width: 55%; min-height: 36px; padding: 6px 8px; font-size: 0.875rem; }
+.import-area { width: auto; max-width: 55%; min-height: 36px; padding: 6px 8px; font-size: 1rem; } /* unter 16px zoomt iOS beim Antippen */
 .import-area.guessed { border-color: var(--warn); }
 
 /* Checkliste */
@@ -295,6 +299,7 @@ input.points::placeholder { color: var(--muted); opacity: 0.55; font-weight: 400
 .hero-result, .card.hero { background: linear-gradient(160deg, var(--hero-from), var(--hero-to)); }
 .hero-result h2 { color: var(--accent); font-size: 0.95rem; }
 .grade { font-size: 4rem; font-weight: 800; letter-spacing: -0.04em; line-height: 1; margin: 6px 0 4px; font-variant-numeric: tabular-nums; }
+.grade.failed { font-size: 2.5rem; } /* „nicht bestanden“ passt sonst nicht auf schmale Handys */
 .grade-sub { margin: 0 0 6px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .grade-progress { margin: 14px 0 6px; }
 .grade-progress .bar { height: 10px; border-radius: 999px; background: color-mix(in srgb, var(--accent) 16%, var(--card)); overflow: hidden; }
@@ -328,6 +333,7 @@ h3 { font-size: 0.95rem; margin: 2px 0 4px; }
 .exams td:last-child, .exams thead th:last-child { padding-right: 0; min-width: 2.4rem; }
 .exams thead th { font-size: 0.75rem; color: var(--muted); font-weight: 600; border-top: 0; }
 .exams th[scope="row"], .exams thead th:first-child { text-align: left; font-weight: 500; }
+.exams th[scope="row"] { hyphens: auto; -webkit-hyphens: auto; } /* lange Fachnamen trennen statt die Tabelle zu verbreitern */
 .exams tfoot th, .exams tfoot td { border-top: 2px solid var(--line); font-weight: 700; }
 .est { color: var(--muted); font-style: italic; }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; color: var(--muted); }
@@ -433,7 +439,7 @@ label.button { text-align: center; }
   border: 0; background: transparent; padding: 10px 12px; min-height: 52px; text-align: left; cursor: pointer;
 }
 .lever-main { display: grid; gap: 2px; min-width: 0; }
-.lever-name { font-weight: 600; }
+.lever-name { font-weight: 600; overflow-wrap: anywhere; }
 .lever-sub { font-size: 0.8rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; }
 .lever-badge { font-size: 0.75rem; }
 .lever-gain { display: grid; justify-items: end; gap: 1px; white-space: nowrap; font-size: 0.875rem; font-variant-numeric: tabular-nums; }
@@ -527,9 +533,10 @@ label.button { text-align: center; }
 .oral.rescue { box-shadow: var(--shadow), 0 0 0 2px var(--accent); }
 .oral-alert { background: var(--accent); color: var(--accent-text); padding: 10px 12px; border-radius: var(--radius-sm); }
 .oral-list { display: grid; gap: 10px; margin: 12px 0 4px; }
+.oral-list > * { min-width: 0; }
 .oral-subject { background: var(--field); border-radius: 12px; padding: 10px 12px 4px; }
 .oral-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-.oral-name { display: flex; gap: 8px; align-items: baseline; font-weight: 650; min-width: 0; }
+.oral-name { display: flex; gap: 8px; align-items: baseline; font-weight: 650; min-width: 0; overflow-wrap: anywhere; }
 .oral-written { font-size: 0.8rem; color: var(--muted); white-space: nowrap; }
 .oral-written strong { color: var(--text); font-size: 0.95rem; font-variant-numeric: tabular-nums; }
 .oral-sum { list-style: none; padding: 0; margin: 6px 0 8px; display: grid; gap: 3px; font-size: 0.875rem; }
