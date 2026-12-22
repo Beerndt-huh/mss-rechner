@@ -13,16 +13,18 @@
 //   bll: null | { subjectId, points },
 //   exams: { [subjectId]: { written, oral } },   // Block II, ab Phase 4
 //   settings: { onlyCounted: false, target: null|10..40 },   // target: Wunschnote in Zehnteln
+//   dates: { [Schlüssel]: { date, time, note, name? } },      // Prüfungstermine, siehe dates.js
 // }
 
 import { AREA, LEVEL } from '../core/rules.js';
 import { estimateSemester, othersAverage } from '../core/singleGrades.js';
+import { normalizeDates, todayIso, addDays } from './dates.js';
 
-// Neue Felder hier? Dann auch DOC_VERSION in sync/engine.js erhöhen (zuletzt für examW/otherW), sonst verwerfen ältere Apps sie beim Sync.
+// Neue Felder hier? Dann auch DOC_VERSION in sync/engine.js erhöhen (zuletzt auf 4 für die Prüfungstermine), sonst verwerfen ältere Apps sie beim Sync.
 export const VERSION = 1;
 
 export function emptyState() {
-  return { version: VERSION, subjects: [], facharbeit: null, bll: null, exams: {}, settings: { onlyCounted: false, target: null } };
+  return { version: VERSION, subjects: [], facharbeit: null, bll: null, exams: {}, settings: { onlyCounted: false, target: null }, dates: {} };
 }
 
 export function newId() {
@@ -135,6 +137,7 @@ export function normalize(raw) {
   s.settings.onlyCounted = !!raw.settings?.onlyCounted;
   const t = raw.settings?.target;
   s.settings.target = Number.isInteger(t) && t >= 10 && t <= 40 ? t : null;
+  s.dates = normalizeDates(raw.dates, ids);
   return s;
 }
 
@@ -244,5 +247,12 @@ export function demoState() {
   s.exams[by('Deutsch')] = { written: 10, oral: null };
   s.exams[by('Geschichte')] = { written: 3, oral: 8 };
   s.exams[by('Biologie')] = { written: null, oral: 7 };
+  // Termine relativ zu heute, damit der Countdown im Beispiel immer etwas zeigt.
+  const day = (n) => addDays(todayIso(), n);
+  s.dates[`w:${by('Deutsch')}`] = { date: day(23), time: '08:00', note: 'Aula' };
+  s.dates[`w:${by('Englisch')}`] = { date: day(27), time: '08:00', note: '' };
+  s.dates[`w:${by('Geschichte')}`] = { date: day(31), time: null, note: '' };
+  s.dates[`o:${by('Biologie')}`] = { date: day(80), time: '10:30', note: 'Raum 204' };
+  s.dates['x:facharbeit'] = { date: day(-12), time: null, note: '', name: 'Facharbeit abgeben' };
   return s;
 }

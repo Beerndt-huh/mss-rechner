@@ -1,16 +1,17 @@
 // Zusammenführen zweier Stände (reine Funktionen). Ein Dokument ist { state, stamps }.
 //
-// stamps = { subjects: { [id]: Zeit }, deleted: { [id]: Zeit }, facharbeit, bll, settings, order: Zeit }
+// stamps = { subjects: { [id]: Zeit }, deleted: { [id]: Zeit }, facharbeit, bll, settings, dates, order: Zeit }
 //
 // Je Fach (mit seinen Punkten, Einzelnoten und Prüfungen) gewinnt die neuere Änderung, ebenso je für
-// Facharbeit, Besondere Lernleistung, Einstellungen und die Reihenfolge der Fächer. Gelöschte Fächer
+// Facharbeit, Besondere Lernleistung, Einstellungen, Prüfungstermine (alle zusammen) und die Reihenfolge der
+// Fächer. Termine zu Fächern, die beim Zusammenführen wegfallen, verwirft normalize. Gelöschte Fächer
 // bleiben als Vermerk stehen, damit ein anderes Gerät sie nicht zurückbringt.
 
 import { normalize } from '../state.js';
 
-const SINGLE = ['facharbeit', 'bll', 'settings', 'order'];
+const SINGLE = ['facharbeit', 'bll', 'settings', 'dates', 'order'];
 
-export const emptyStamps = () => ({ subjects: {}, deleted: {}, facharbeit: 0, bll: 0, settings: 0, order: 0 });
+export const emptyStamps = () => ({ subjects: {}, deleted: {}, facharbeit: 0, bll: 0, settings: 0, dates: 0, order: 0 });
 
 /** JSON mit sortierten Schlüsseln: gleicher Inhalt ergibt gleichen Text. */
 export function canon(value) {

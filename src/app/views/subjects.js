@@ -1,7 +1,8 @@
-import { h, parsePoints } from '../dom.js';
+import { h, fmt1, parsePoints } from '../dom.js';
 import { state, update } from '../store.js';
 import { CATALOG, findInCatalog, AREA_LABEL } from '../catalog.js';
 import { makeSubject, examNumbers, setupProblems } from '../state.js';
+import { dropSubjectDates } from '../dates.js';
 import { checklist } from '../evaluate.js';
 import { inAndroidApp } from './more.js';
 import { available as syncAvailable } from '../sync/index.js';
@@ -67,6 +68,15 @@ function badges(s, no) {
   );
 }
 
+/** Schnitt der eingetragenen Halbjahrespunkte, wie in der Spalte „Ø“ unter „Noten“. */
+function subjectAverage(s) {
+  const xs = s.points.filter((p, i) => s.taken[i] && p !== null);
+  if (!xs.length) return null;
+  const avg = fmt1(xs.reduce((a, b) => a + b, 0) / xs.length);
+  return h('span', { class: 'subject-avg', title: 'Schnitt der eingetragenen Punkte' },
+    h('span', { 'aria-hidden': 'true' }, 'Ø '), h('span', { class: 'sr-only' }, 'Schnitt '), h('b', null, avg));
+}
+
 function subjectItem(s, no) {
   const open = openId === s.id;
   return h('li', { class: `subject${open ? ' open' : ''}` },
@@ -76,6 +86,7 @@ function subjectItem(s, no) {
     },
       h('span', { class: 'subject-name' }, s.name),
       badges(s, no),
+      subjectAverage(s),
       h('span', { class: 'chevron', 'aria-hidden': 'true' }, '›'),
     ),
     open ? editor(s, no) : null,
@@ -146,6 +157,7 @@ function removeSubject(s) {
     if (st.facharbeit?.subjectId === s.id) st.facharbeit = null;
     if (st.bll?.subjectId === s.id) st.bll = null;
     delete st.exams[s.id];
+    dropSubjectDates(st.dates, s.id);
   });
 }
 

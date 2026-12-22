@@ -2,12 +2,15 @@ import { h, fmt1, parsePoints } from '../dom.js';
 import { state, update } from '../store.js';
 import { examNumbers, toCoreProfile, detailEstimate, partsOf, newId, GRADE_WEIGHTS } from '../state.js';
 import { examRows } from '../evaluate.js';
+import { countdown, datesCard } from './datesCard.js';
 import { AREA, LEVEL, SEMESTERS } from '../../core/rules.js';
+import { neededGrades } from '../../core/needed.js';
 
 let detailId = null;
 let partsOpen = false; // Karte „Teile und Gewichte“ aufgeklappt
 const lastPart = new Map(); // zuletzt gewählter Teil je Fach
 let picked = null; // angetippte Einzelnote: { id, i, list: 'exams'|'others', k }
+const targets = new Map(); // Ziel je Fach und Halbjahr („id:i“), nur bis zum Neuladen
 
 const isPicked = (s, i, list, k) => picked?.id === s.id && picked.i === i && picked.list === list && picked.k === k;
 
@@ -81,6 +84,7 @@ export function renderGrades() {
   );
 
   return h('div', { class: 'stack' },
+    countdown('strip'),
     h('section', { class: 'card flush' },
       h('div', { class: 'card-pad' },
         h('h2', null, 'Punkte je Halbjahr'),
@@ -91,6 +95,7 @@ export function renderGrades() {
     ),
     state.facharbeit ? facharbeitCard() : null,
     examsCard(profile),
+    datesCard(),
   );
 }
 
@@ -351,6 +356,7 @@ function semesterCard(s, i, label, sportGf) {
       e ? h('span', { class: 'estimate' }, `≈ ${fmt1(e.value)} → `, h('strong', null, `${e.points} P.`)) : null),
     sportGf ? null : gradeList(s, i, 'exams', 'Kursarbeiten'),
     othersList(s, i, e),
+    s.points[i] === null && e ? targetBox(s, i, e, sportGf) : null,
     h('label', { class: 'row between zeugnis' },
       h('span', null, 'Zeugnispunkte'),
       h('input', {
@@ -363,6 +369,43 @@ function semesterCard(s, i, label, sportGf) {
         },
       })),
   );
+}
+
+/** „Was brauche ich?“: Ziel wählen, darunter die nötige Punktzahl der nächsten Note je Art. */
+function targetBox(s, i, e, sportGf) {
+  const key = `${s.id}:${i}`;
+  const target = targets.get(key) ?? Math.min(15, e.points + 1);
+  const d = s.details[i];
+  const parts = partsOf(s);
+  const rows = neededGrades({
+    level: s.level, newLanguage: s.newLanguage, exams: d.exams, examWeights: d.examW,
+    others: d.others, kinds: d.kinds, gradeWeights: d.otherW, otherWeights: s.otherWeights,
+  }, target, { withExams: !sportGf, parts: parts.map((p) => p.id) });
+  const name = (r) => {
+    if (r.list === 'exams') return 'nächste Kursarbeit';
+    return r.kind ? `nächste Note ${parts.find((p) => p.id === r.kind)?.name ?? ''}` : 'nächste andere Leistung';
+  };
+  const result = (r) => {
+    if (r.status === 'safe') return [h('strong', { class: 'need-ok' }, 'schon sicher'), h('span', { class: 'muted' }, ' (auch mit 0)')];
+    if (r.status === 'need') return h('strong', null, `mind. ${r.points} P.`);
+    return [h('strong', { class: 'need-no' }, 'nicht erreichbar'), h('span', { class: 'muted' }, ` (mit 15: ${r.best} P.)`)];
+  };
+  const box = h('div', { class: 'need', role: 'group', 'aria-label': 'Was brauche ich?' },
+    h('div', { class: 'need-head' },
+      h('span', null, 'Was brauche ich?'),
+      h('label', null, 'Ziel',
+        h('select', {
+          'aria-label': 'Ziel in Zeugnispunkten',
+          onChange: (ev) => {
+            targets.set(key, Number(ev.target.value));
+            const next = targetBox(s, i, e, sportGf);
+            box.replaceWith(next);
+            next.querySelector('select').focus();
+          },
+        }, Array.from({ length: 15 }, (_, k) => k + 1).map((p) => h('option', { value: p, selected: p === target }, `${p} P.`))))),
+    h('ul', null, rows.map((r) => h('li', null, h('span', null, name(r)), h('span', { class: 'need-value' }, result(r))))),
+    h('p', { class: 'muted small' }, `Für ${target} Punkte im Zeugnis, wenn noch eine Note (1×) dazukommt. Nur eine Schätzung.`));
+  return box;
 }
 
 function gradeList(s, i, kind, title) {
