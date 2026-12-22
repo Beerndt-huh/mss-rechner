@@ -3,6 +3,7 @@ import { state, update } from '../store.js';
 import { evaluate } from '../evaluate.js';
 import { targetNeeds } from '../target.js';
 import { leverageCard } from './leverageCard.js';
+import { oralCard } from './oralCard.js';
 import { countdown } from './datesCard.js';
 import { STATUS } from '../../core/blockOne.js';
 import { SEMESTERS, MAX_LOW_COURSES } from '../../core/rules.js';
@@ -22,6 +23,7 @@ export function renderResults() {
     countdown('card'),
     targetCard(r),
     leverageCard(r),
+    oralCard(r),
     stepsCard(r),
     semestersCard(r),
     coursesCard(r),

@@ -499,3 +499,44 @@ label.button { text-align: center; }
   .date-add input[type="text"] { grid-column: 1 / -1; }
   .date-list li { grid-template-columns: 6.2rem 1fr auto; }
 }
+
+/* Mündliche Prüfung */
+.oral.rescue { box-shadow: var(--shadow), 0 0 0 2px var(--accent); }
+.oral-alert { background: var(--accent); color: var(--accent-text); padding: 10px 12px; border-radius: var(--radius-sm); }
+.oral-list { display: grid; gap: 10px; margin: 12px 0 4px; }
+.oral-subject { background: var(--field); border-radius: 12px; padding: 10px 12px 4px; }
+.oral-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.oral-name { display: flex; gap: 8px; align-items: baseline; font-weight: 650; min-width: 0; }
+.oral-written { font-size: 0.8rem; color: var(--muted); white-space: nowrap; }
+.oral-written strong { color: var(--text); font-size: 0.95rem; font-variant-numeric: tabular-nums; }
+.oral-sum { list-style: none; padding: 0; margin: 6px 0 8px; display: grid; gap: 3px; font-size: 0.875rem; }
+.oral-sum li { display: flex; gap: 6px; align-items: baseline; }
+.oral-icon { flex: none; width: 1rem; text-align: center; font-weight: 700; color: var(--muted); }
+.oral-sum .good .oral-icon, .oral-sum .rescue .oral-icon { color: var(--accent); }
+.oral-sum .bad .oral-icon { color: var(--warn); }
+.oral-sum .fail, .oral-sum .fail .oral-icon { color: var(--danger); }
+.oral-sum .rescue { background: var(--accent-soft); color: var(--accent); border-radius: 8px; padding: 6px 8px; margin: 0 -4px; }
+.oral-strip { display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px; }
+@media (min-width: 560px) { .oral-strip { grid-template-columns: repeat(16, 1fr); } }
+.oral-cell {
+  position: relative; display: grid; justify-items: center; gap: 0; min-height: 44px; padding: 4px 0 3px;
+  border: 0; border-radius: 8px; cursor: pointer; font-variant-numeric: tabular-nums; line-height: 1.15;
+  background: var(--card); color: var(--text);
+}
+.oral-pts { font-weight: 700; font-size: 0.95rem; }
+.oral-grade { font-size: 0.7rem; color: var(--muted); }
+.oral-cell.plus { background: color-mix(in srgb, var(--accent) 16%, var(--card)); }
+.oral-cell.up, .oral-cell.rescue { background: var(--accent); color: var(--accent-text); }
+.oral-cell.minus { background: color-mix(in srgb, var(--warn) 14%, var(--card)); }
+.oral-cell.down { background: color-mix(in srgb, var(--warn) 30%, var(--card)); }
+.oral-cell.fail { background: color-mix(in srgb, var(--danger) 34%, var(--card)); }
+.oral-cell.up .oral-grade, .oral-cell.rescue .oral-grade { color: inherit; opacity: 0.85; }
+.oral-cell.same-as { box-shadow: inset 0 0 0 1.5px var(--muted); }
+.oral-cell.mean::after {
+  content: ''; position: absolute; top: 4px; right: 4px; width: 5px; height: 5px; border-radius: 50%; background: currentColor; opacity: 0.6;
+}
+.oral-cell.on { outline: 2.5px solid var(--text); outline-offset: 1px; }
+.oral-pick { margin: 8px 0 6px; color: var(--muted); }
+.oral-pick strong { color: var(--text); }
+.oral-foot { margin-bottom: 0; }
+.oral-hint { margin: 10px 0 0; }

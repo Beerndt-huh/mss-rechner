@@ -3,6 +3,7 @@ import { state, update } from '../store.js';
 import { examNumbers, toCoreProfile, detailEstimate, partsOf, newId, GRADE_WEIGHTS } from '../state.js';
 import { examRows } from '../evaluate.js';
 import { countdown, datesCard } from './datesCard.js';
+import { oralHint } from './oralCard.js';
 import { AREA, LEVEL, SEMESTERS } from '../../core/rules.js';
 import { neededGrades } from '../../core/needed.js';
 
@@ -133,6 +134,7 @@ function examsCard(profile) {
     bll ? h('p', { class: 'small' }, `Besondere Lernleistung (${bll.name}): `,
       bll.estimated ? 'Punkte unter „Fächer“ eintragen.' : `${bll.points} Punkte`) : null,
     missingFourth ? h('p', { class: 'warn small' }, 'Wähle unter „Fächer“ dein 4. Prüfungsfach.') : null,
+    oralHint(rows),
   );
 }
 
