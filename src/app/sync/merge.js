@@ -2,7 +2,7 @@
 //
 // stamps = { subjects: { [id]: Zeit }, deleted: { [id]: Zeit }, facharbeit, bll, settings, dates, order: Zeit }
 //
-// Je Fach (mit seinen Punkten, Einzelnoten und Prüfungen) gewinnt die neuere Änderung, ebenso je für
+// Je Fach (mit seinen Punkten, Einzelnoten, Prüfungen und Lernplan-Themen) gewinnt die neuere Änderung, ebenso je für
 // Facharbeit, Besondere Lernleistung, Einstellungen, Prüfungstermine (alle zusammen) und die Reihenfolge der
 // Fächer. Termine zu Fächern, die beim Zusammenführen wegfallen, verwirft normalize. Gelöschte Fächer
 // bleiben als Vermerk stehen, damit ein anderes Gerät sie nicht zurückbringt.

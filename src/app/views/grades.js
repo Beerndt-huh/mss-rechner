@@ -3,6 +3,7 @@ import { state, update } from '../store.js';
 import { examNumbers, toCoreProfile, detailEstimate, partsOf, newId, GRADE_WEIGHTS } from '../state.js';
 import { examRows } from '../evaluate.js';
 import { countdown, datesCard } from './datesCard.js';
+import { topicsCard } from './topicsCard.js';
 import { AREA, LEVEL, SEMESTERS } from '../../core/rules.js';
 import { neededGrades } from '../../core/needed.js';
 
@@ -96,6 +97,7 @@ export function renderGrades() {
     state.facharbeit ? facharbeitCard() : null,
     examsCard(profile),
     datesCard(),
+    topicsCard(),
   );
 }
 

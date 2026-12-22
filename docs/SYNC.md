@@ -15,7 +15,7 @@ Freiwillig. Die App läuft ohne Sync wie bisher und mit Sync auch offline; abgeg
 
 ## Zusammenführen
 
-Je Fach (mit Punkten, Einzelnoten und Prüfungen) gilt die neuere Änderung, ebenso je für Facharbeit, BLL,
+Je Fach (mit Punkten, Einzelnoten, Prüfungen und den Themen im Lernplan, `subject.topics`) gilt die neuere Änderung, ebenso je für Facharbeit, BLL,
 Einstellungen, Prüfungstermine (alle Termine zusammen, `state.dates`) und Reihenfolge. Termine eines Fachs, das
 beim Zusammenführen wegfällt, verwirft `normalize`. Ändern zwei Geräte **dasselbe** Fach, bevor sie sich abgleichen, geht die ältere
 der beiden Änderungen verloren. Gelöschte Fächer bleiben als Vermerk erhalten, damit sie nicht zurückkommen.
@@ -34,7 +34,7 @@ Benutzung und über den Knopf. Ein fremder Stand erscheint erst, wenn gerade nie
 - Der Server löscht ungenutzte Fächer nach 550 Tagen. Die Daten liegen in der EU (`JURISDICTION`).
 - Bekommt der Zustand der App neue Felder, muss `DOC_VERSION` in `engine.js` steigen. Ältere Apps gleichen dann
   nicht mehr ab und bitten um ein Update, statt die neuen Felder zu verwerfen. Format 4 (Dezember 2026) kam mit
-  den Prüfungsterminen.
+  den Prüfungsterminen, Format 5 (Dezember 2026) mit den Themen im Lernplan.
 
 ## Server einrichten (einmalig)
 
