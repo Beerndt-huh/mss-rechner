@@ -56,7 +56,7 @@ function abiCard(r) {
     h('div', { class: 'row between' },
       h('h2', null, 'Dein Abischnitt'),
       r.prognosis ? h('span', { class: 'badge soft', title: 'Enthält geschätzte Werte' }, 'Prognose') : null),
-    h('div', { class: 'grade' }, failed ? 'nicht bestanden' : a.grade),
+    h('div', { class: failed ? 'grade failed' : 'grade' }, failed ? 'nicht bestanden' : a.grade),
     h('p', { class: 'grade-sub' }, `${a.total} von 900 Punkten`),
     !failed && a.pointsToNextGrade !== null ? gradeProgress(a) : null,
     !failed && a.pointsToNextGrade !== null
