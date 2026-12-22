@@ -40,6 +40,7 @@ const FILES = [
   './src/core/blockTwo.js',
   './src/core/grade.js',
   './src/core/index.js',
+  './src/core/needed.js',
   './src/core/rules.js',
   './src/core/semester.js',
   './src/core/singleGrades.js',

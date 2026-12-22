@@ -24,6 +24,7 @@ Hosting: GitHub Pages. APK: dünne Android-WebView-Hülle, gebaut in GitHub Acti
 | 9 | Andere Leistungen in Teile gliedern (mündlich, HÜ, Test, Referat, Sonstiges, eigene) mit selbst eingetragenen Gewichten | erledigt |
 | 10 | Übernahme aus Notan: Notenübersicht (PDF) wird auf dem Gerät gelesen (`src/app/pdf.js`, `src/app/notan.js`); Notan-Halbjahre 2–5 → 11/2–13, Zeugnispunkte, Einzelnoten je Spalte (selbst zuordenbar), Leistungs- und Prüfungsfächer aus Block 2; ersetzen oder in gleichnamige Fächer übernehmen | erledigt |
 | 11 | Gewicht je Einzelnote (z. B. 0,5×), in der Bearbeiten-Leiste wählbar und aus Notan übernommen; Sync-Format 3 | erledigt |
+| 12 | „Was brauche ich?“ je Halbjahr ohne Zeugnispunkte: Ziel (1–15 P., Vorgabe Schätzung + 1, nur im Speicher) wählen; die App zeigt die nötige Punktzahl der nächsten Kursarbeit und der nächsten anderen Leistung (bei Gewichten je Teil), „schon sicher“ oder „nicht erreichbar“ (`src/core/needed.js`) | erledigt |
 
 Die Phasen 2–4 hatten Vorrang (schriftliche Prüfungen Anfang 2027); Phase 4 kam vor Phase 3.
 
