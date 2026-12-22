@@ -8,8 +8,10 @@ import {
   examSlots, datedEntries, splitEntries, todayIso, daysBetween, parseDate, isTime, relativeDays, whenText, formatDate, formatTime,
   countdownText, buildIcs, ICS_NAME, MAX_DATES,
 } from '../dates.js';
+import { SCHOOLS, schoolById, planSchool, applySchool } from '../schools.js';
 
 let message = null; // { text, ok } nach dem Speichern der Kalenderdatei
+let schoolId = SCHOOLS[0]?.id ?? null; // zuletzt gewählte Schule (nur im Speicher)
 
 const entries = () => datedEntries(state, examNumbers(state), todayIso());
 
@@ -146,6 +148,7 @@ export function datesCard() {
     h('h2', null, 'Prüfungstermine'),
     h('p', { class: 'muted small' }, 'Trag ein, wann deine Prüfungen sind. Der Rechner zählt unter „Noten“ und '
       + '„Ergebnis“ die Tage bis zur nächsten. Uhrzeit und Raum sind freiwillig.'),
+    slots.some((x) => x.no <= 3) && SCHOOLS.length ? schoolBox(slots) : null,
     slots.length ? h('ul', { class: 'date-rows' },
       slots.map((s) => dateRow(s.key, s.label, h('span', { class: `badge${s.no <= 3 ? ' lf' : ''}` }, `${s.no}.`), { optional: s.optional })))
       : h('p', { class: 'warn small' }, 'Wähle unter „Fächer“ deine Leistungsfächer und dein 4. Prüfungsfach, dann kannst du hier ihre Termine eintragen.'),
@@ -159,6 +162,37 @@ export function datesCard() {
       h('span', { class: 'muted small' }, all.length ? `${all.length} ${all.length === 1 ? 'Termin' : 'Termine'} als .ics-Datei` : 'Noch keine Termine')),
     shown ? h('p', { class: shown.ok ? 'note small' : 'warn small', role: 'status' }, shown.text) : null,
   );
+}
+
+/** Schriftliche Termine aus einem veröffentlichten Schulplan übernehmen. */
+function schoolBox(slots) {
+  const school = schoolById(schoolId);
+  const plan = school ? planSchool(school, slots, state.dates) : null;
+  const asOf = school ? school.asOf.split('-').reverse().join('.') : '';
+  const select = h('select', {
+    class: 'school-select', 'aria-label': 'Plan deiner Schule',
+    onChange: (ev) => { schoolId = ev.target.value || null; update(() => {}); },
+  }, h('option', { value: '' }, 'Plan wählen'),
+  SCHOOLS.map((x) => h('option', { value: x.id, selected: x.id === schoolId }, x.name)));
+  const notes = [];
+  if (plan?.differs.length) notes.push(`Bei ${plan.differs.map((x) => x.name).join(', ')} steht schon ein anderes Datum; das bleibt.`);
+  if (plan?.unknown.length) notes.push(`${plan.unknown.map((x) => x.name).join(', ')} ${plan.unknown.length === 1 ? 'steht' : 'stehen'} nicht im Plan.`);
+  return h('div', { class: 'school-dates' },
+    h('p', { class: 'school-head' }, 'Termine aus dem Plan deiner Schule'),
+    h('div', { class: 'row wrap' }, select,
+      h('button', {
+        type: 'button', class: 'button secondary small-button', disabled: !plan?.add.length,
+        onClick: () => {
+          let n = 0;
+          update((st) => { n = applySchool(st.dates, plan); });
+          say(`${n} ${n === 1 ? 'Termin' : 'Termine'} aus dem Plan übernommen. Uhrzeit und Raum stehen nicht im Plan.`);
+        },
+      }, plan?.add.length ? `${plan.add.length} übernehmen` : 'Übernehmen')),
+    school ? h('p', { class: 'muted small' },
+      plan.add.length ? `Schriftlich: ${[...plan.add].sort((a, b) => a.date.localeCompare(b.date)).map((x) => `${x.name} ${formatDate(x.date)}`).join(' · ')}`
+        : plan.same.length ? 'Die Termine deiner schriftlichen Prüfungen sind schon eingetragen.' : null,
+      notes.length ? ` ${notes.join(' ')}` : null,
+      ` Nur übernehmen, wenn das der Plan deiner Schule ist. Stand ${asOf}.`) : null);
 }
 
 function addForm() {

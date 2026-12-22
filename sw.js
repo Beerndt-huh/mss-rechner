@@ -19,6 +19,7 @@ const FILES = [
   './src/app/chart.js',
   './src/app/config.js',
   './src/app/dates.js',
+  './src/app/schools.js',
   './src/app/dom.js',
   './src/app/evaluate.js',
   './src/app/leverage.js',
