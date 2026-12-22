@@ -203,7 +203,7 @@ input.bad { border-color: var(--danger); background: color-mix(in srgb, var(--da
   min-width: 3.4rem; text-align: right; font-size: 0.8rem; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap;
 }
 .subject-avg b { color: var(--text); font-weight: 650; font-size: 0.9rem; }
-.subject-head .subject-name { flex: 1; font-weight: 500; }
+.subject-head .subject-name { flex: 1; min-width: 0; overflow-wrap: anywhere; font-weight: 500; }
 .chevron { color: var(--muted); font-size: 1.3rem; line-height: 1; transition: transform 0.15s; }
 .subject.open .chevron { transform: rotate(90deg); }
 .editor { padding: 0 6px 12px; }
@@ -388,13 +388,14 @@ details.parts summary::-webkit-details-marker { display: none; }
 .parts-title::after { content: ' ›'; color: var(--muted); }
 details.parts[open] .parts-title::after { content: ' ⌄'; }
 .weights { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 6px; }
-.weights li { display: grid; grid-template-columns: 1fr auto 6.5rem; gap: 8px; align-items: center; }
+.weights li { display: grid; grid-template-columns: minmax(0, 1fr) auto 6.5rem; gap: 8px; align-items: center; }
+.weights label { overflow-wrap: anywhere; }
 .weight { white-space: nowrap; color: var(--muted); }
-.part-group { margin: 6px 0 10px; display: grid; gap: 6px; }
+.part-group { margin: 6px 0 10px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
 .part-head { color: var(--muted); }
 .part-head strong { color: var(--text); }
-.part-select { width: auto; flex: 1 1 8rem; font-size: 16px; }
-.weight-select { width: auto; flex: 1 1 7rem; font-size: 16px; }
+.part-select { width: auto; flex: 1 1 8rem; min-width: 0; max-width: 100%; font-size: 16px; }
+.weight-select { width: auto; flex: 1 1 7rem; min-width: 0; max-width: 100%; font-size: 16px; }
 .zeugnis { border-top: 1px solid var(--line); padding-top: 10px; margin-top: 4px; font-weight: 600; }
 
 /* Zielrechner */
@@ -494,7 +495,7 @@ label.button { text-align: center; }
 .date-meta:empty { display: none; }
 .date-extra { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(6.5rem, 9rem) 1fr; gap: 6px; }
 .date-row.empty .date-extra { display: none; }
-.date-name { font-weight: 500; }
+.date-name { min-width: 0; overflow-wrap: anywhere; font-weight: 500; }
 .date-meta .button.danger { padding: 2px 4px; font-size: 0.8rem; }
 .date-add { display: grid; grid-template-columns: 1fr minmax(8.5rem, 11rem) auto; gap: 6px; margin-top: 8px; }
 .dates input[type="date"], .dates input[type="time"] {
@@ -506,9 +507,15 @@ label.button { text-align: center; }
 .dates input.bad { border-color: var(--danger); }
 .dates-actions { margin-top: 14px; }
 @media (max-width: 420px) {
+  /* Sonst wächst das Datumsfeld zuerst auf 11rem, und der Name daneben wird zerquetscht */
+  .date-row { grid-template-columns: minmax(0, 1fr) 9.5rem; }
   .date-add { grid-template-columns: 1fr auto; }
   .date-add input[type="text"] { grid-column: 1 / -1; }
   .date-list li { grid-template-columns: 6.2rem 1fr auto; }
+}
+@media (max-width: 340px) {
+  .date-row { grid-template-columns: minmax(0, 1fr); }
+  .weights li { grid-template-columns: minmax(0, 1fr) auto 5.25rem; } /* mehr Platz für lange eigene Teile */
 }
 
 /* Termine aus dem Schulplan */
