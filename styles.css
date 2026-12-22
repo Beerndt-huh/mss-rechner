@@ -500,6 +500,11 @@ label.button { text-align: center; }
   .date-list li { grid-template-columns: 6.2rem 1fr auto; }
 }
 
+/* Termine aus dem Schulplan */
+.school-dates { margin: 12px 0; padding: 10px 12px; border-radius: 10px; background: var(--accent-soft); }
+.school-dates .school-head { margin: 0 0 6px; font-weight: 600; }
+.school-dates .school-select { width: auto; flex: 1 1 12rem; font-size: 16px; background: var(--card); }
+.school-dates p.small { margin: 6px 0 0; }
 /* Mündliche Prüfung */
 .oral.rescue { box-shadow: var(--shadow), 0 0 0 2px var(--accent); }
 .oral-alert { background: var(--accent); color: var(--accent-text); padding: 10px 12px; border-radius: var(--radius-sm); }
