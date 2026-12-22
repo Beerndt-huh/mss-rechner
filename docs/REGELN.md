@@ -53,6 +53,17 @@ der Wahlpflichten durch, z. B. welche Fremdsprache die vier Pflichtkurse stellt.
 - Bestanden: mindestens 100 Punkte; bei 4 Fächern in mindestens 2, bei 5 in mindestens 3 Fächern je
   5 Punkte einfach (also 25 bzw. 20 Punkte in der Wertung).
 
+### Freiwillige mündliche Prüfung in PF 1–3: lohnt sie sich?
+
+Für jedes schriftliche Prüfungsfach mit eingetragenem schriftlichem Ergebnis und ohne mündliches rechnet die App
+Block II mit jeder mündlichen Punktzahl 0–15 neu (2 : 1, Rundung je Fach wie unten, Wertung 5- oder 4-fach), dazu
+Gesamtpunkte, Note und die Bedingungen fürs Bestehen. Alle anderen Prüfungen bleiben, wie sie sind, auch geschätzte;
+jedes Fach wird für sich betrachtet. Daraus liest sie ab: ab welcher Punktzahl es mehr Gesamtpunkte gibt, ab welcher
+eine bessere Note, unter welcher es weniger Punkte oder eine schlechtere Note werden, und ob die Prüfung das Bestehen
+rettet oder kosten kann. Mehr mündliche Punkte senken das Ergebnis nie, daher ist jeweils die erste Punktzahl die
+Grenze. Mündlich so viel wie schriftlich ändert nichts; schon 1 Punkt darunter kostet wegen der Rundung meist 1–2
+Punkte im Fach. Das mündliche Ergebnis zählt auch, wenn es schlechter ist.
+
 ## Abiturnote
 
 Gesamt = E I + E II (300–900). Note = (1020 − Gesamt) / 18 Zehntel, abgerundet, höchstens 1,0.

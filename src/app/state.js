@@ -8,7 +8,8 @@
 //                details: [{ exams: [0..15], others: [0..15], kinds: [Teil je others],      // Einzelnoten
 //                            examW: [Gewicht je Kursarbeit], otherW: [Gewicht je anderer Note] } x4],
 //                otherParts: [{ id, name }],            // eigene Teile der anderen Leistungen
-//                otherWeights: { [Teil]: 0..100 } }],  // Gewichte; fehlen sie, zählt jede Note gleich
+//                otherWeights: { [Teil]: 0..100 },     // Gewichte; fehlen sie, zählt jede Note gleich
+//                topics: [{ id, name, status: 'open'|'started'|'done' }] }],  // Lernplan, siehe topics.js
 //   facharbeit: null | { subjectId, points },
 //   bll: null | { subjectId, points },
 //   exams: { [subjectId]: { written, oral } },   // Block II, ab Phase 4
@@ -19,8 +20,9 @@
 import { AREA, LEVEL } from '../core/rules.js';
 import { estimateSemester, othersAverage } from '../core/singleGrades.js';
 import { normalizeDates, todayIso, addDays } from './dates.js';
+import { normalizeTopics } from './topics.js';
 
-// Neue Felder hier? Dann auch DOC_VERSION in sync/engine.js erhöhen (zuletzt auf 4 für die Prüfungstermine), sonst verwerfen ältere Apps sie beim Sync.
+// Neue Felder hier? Dann auch DOC_VERSION in sync/engine.js erhöhen (zuletzt auf 5 für die Themen im Lernplan), sonst verwerfen ältere Apps sie beim Sync.
 export const VERSION = 1;
 
 export function emptyState() {
@@ -36,7 +38,7 @@ export function makeSubject({ name, area, level = LEVEL.GF }) {
     id: newId(), name, area, level, exam: null,
     outsideHours: false, newLanguage: false, singleOnly: false,
     taken: [true, true, true, true], points: [null, null, null, null],
-    details: emptyDetails(), otherParts: [], otherWeights: {},
+    details: emptyDetails(), otherParts: [], otherWeights: {}, topics: [],
   };
 }
 
@@ -119,6 +121,7 @@ export function normalize(raw) {
       taken: four(x.taken, (t) => t !== false, true),
       points: four(x.points, (p) => (isPoint(p) ? p : null), null),
       ...otherSetup(x),
+      topics: normalizeTopics(x.topics, newId),
     });
     const last = s.subjects.at(-1);
     const known = new Set(partsOf(last).map((p) => p.id));
@@ -254,5 +257,13 @@ export function demoState() {
   s.dates[`w:${by('Geschichte')}`] = { date: day(31), time: null, note: '' };
   s.dates[`o:${by('Biologie')}`] = { date: day(80), time: '10:30', note: 'Raum 204' };
   s.dates['x:facharbeit'] = { date: day(-12), time: null, note: '', name: 'Facharbeit abgeben' };
+  // Lernplan: ein paar Themen, teils schon gelernt.
+  const topics = (name, list) => {
+    s.subjects.find((x) => x.name === name).topics = list.map(([t, status]) => ({ id: newId(), name: t, status }));
+  };
+  topics('Deutsch', [['Faust I', 'done'], ['Lyrik der Romantik', 'done'], ['Erörterung', 'started'],
+    ['Dramenanalyse', 'started'], ['Sprachwandel', 'open'], ['Der Prozess (Kafka)', 'open']]);
+  topics('Englisch', [['Globalisation', 'done'], ['The American Dream', 'started'], ['Mediation', 'open'], ['Shakespeare', 'open']]);
+  topics('Geschichte', [['Weimarer Republik', 'done'], ['Kalter Krieg', 'open']]);
   return s;
 }

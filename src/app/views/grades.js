@@ -3,6 +3,10 @@ import { state, update } from '../store.js';
 import { examNumbers, toCoreProfile, detailEstimate, partsOf, newId, GRADE_WEIGHTS } from '../state.js';
 import { examRows } from '../evaluate.js';
 import { countdown, datesCard } from './datesCard.js';
+import { oralHint } from './oralCard.js';
+import { topicsCard } from './topicsCard.js';
+import { trendChart, trendLegend, trendChange, sparkline } from './trendChart.js';
+import { subjectSeries } from '../chart.js';
 import { AREA, LEVEL, SEMESTERS } from '../../core/rules.js';
 import { neededGrades } from '../../core/needed.js';
 
@@ -57,7 +61,8 @@ function gradeEditor(s, i, list) {
       type: 'button', class: 'button danger small-button',
       onClick: () => {
         picked = null;
-        update(() => { d[list].splice(k, 1); weightsOf(d, list).splice(k, 1); if (list === 'others') d.kinds.splice(k, 1); });
+        update(() => { d[list].splice(k, 1); weightsOf(d, list).splice(k, 1); if (list === 'others') d.kinds.splice(k, 1); },
+          { undo: `Note in ${s.name} entfernt` });
       },
     }, 'Entfernen'),
     h('button', { type: 'button', class: 'button secondary small-button', onClick: close }, 'Fertig'));
@@ -72,15 +77,16 @@ export function renderGrades() {
   const open = state.subjects.find((s) => s.id === detailId);
   if (open) return renderDetails(open);
   const numbers = examNumbers(state);
-  const { profile } = toCoreProfile(state);
+  const { profile, estimated } = toCoreProfile(state);
   const guesses = new Map(profile.subjects.map((s) => [s.id, s.courses]));
 
   const table = h('table', { class: 'grades' },
     h('thead', null, h('tr', null,
       h('th', { scope: 'col' }, 'Fach'),
       SEMESTERS.map((label) => h('th', { scope: 'col' }, label)),
-      h('th', { scope: 'col', title: 'Schnitt der eingetragenen Punkte' }, 'Ø'))),
-    h('tbody', null, state.subjects.map((s) => row(s, numbers.get(s.id), guesses.get(s.id)))),
+      h('th', { scope: 'col', title: 'Schnitt der eingetragenen Punkte' }, 'Ø'),
+      h('th', { scope: 'col', class: 'trend-col' }, 'Verlauf'))),
+    h('tbody', null, state.subjects.map((s) => row(s, numbers.get(s.id), guesses.get(s.id), estimated))),
   );
 
   return h('div', { class: 'stack' },
@@ -96,6 +102,7 @@ export function renderGrades() {
     state.facharbeit ? facharbeitCard() : null,
     examsCard(profile),
     datesCard(),
+    topicsCard(),
   );
 }
 
@@ -133,10 +140,11 @@ function examsCard(profile) {
     bll ? h('p', { class: 'small' }, `Besondere Lernleistung (${bll.name}): `,
       bll.estimated ? 'Punkte unter „Fächer“ eintragen.' : `${bll.points} Punkte`) : null,
     missingFourth ? h('p', { class: 'warn small' }, 'Wähle unter „Fächer“ dein 4. Prüfungsfach.') : null,
+    oralHint(rows),
   );
 }
 
-function row(s, no, guess) {
+function row(s, no, guess, estimated) {
   const cells = SEMESTERS.map((label, i) => {
     if (!s.taken[i]) return h('td', { class: 'off', 'aria-label': `${label}: nicht belegt` }, '–');
     return h('td', null, h('input', {
@@ -156,7 +164,13 @@ function row(s, no, guess) {
       no ? h('span', { class: 'badge' + (s.level === LEVEL.LF ? ' lf' : '') }, s.level === LEVEL.LF ? `LF ${no}` : `${no}. PF`) : null),
     cells,
     h('td', { class: 'avg', 'data-avg': s.id }, fmt1(average(s))),
+    h('td', { class: 'trend-col', 'data-trend': s.id }, rowTrend(s, guess, estimated)),
   );
+}
+
+/** Kleiner Verlauf in der Tabellenzeile (nur auf breiten Bildschirmen sichtbar, siehe styles.css). */
+function rowTrend(s, courses, estimated) {
+  return sparkline(subjectSeries(s, courses, estimated), { title: `Verlauf ${s.name}` });
 }
 
 function average(s) {
@@ -176,11 +190,12 @@ function onPoints(input, s, i) {
 
 /** Schnitte und Schätzungen nachziehen, ohne die Tabelle neu zu bauen (Fokus bleibt). */
 function refreshDerived(table) {
-  const { profile } = toCoreProfile(state);
+  const { profile, estimated } = toCoreProfile(state);
   const guesses = new Map(profile.subjects.map((x) => [x.id, x.courses]));
   for (const s of state.subjects) {
     const cell = table.querySelector(`[data-avg="${CSS.escape(s.id)}"]`);
     if (cell) cell.textContent = fmt1(average(s));
+    table.querySelector(`[data-trend="${CSS.escape(s.id)}"]`)?.replaceChildren(rowTrend(s, guesses.get(s.id), estimated));
   }
   const inputs = table.querySelectorAll('input.points');
   let k = 0;
@@ -275,12 +290,12 @@ function partsCard(s) {
 
 function removePart(s, p) {
   const n = s.details.reduce((a, d) => a + d.kinds.filter((k) => k === p.id).length, 0);
-  if (n && !confirm(`„${p.name}“ entfernen? ${n === 1 ? 'Die Note kommt' : `Die ${n} Noten kommen`} zu „Sonstiges“.`)) return;
+  // Ohne Nachfrage: Die Meldung danach bietet „Rückgängig“ an.
   update(() => {
     s.otherParts = s.otherParts.filter((x) => x.id !== p.id);
     delete s.otherWeights[p.id];
     for (const d of s.details) d.kinds = d.kinds.map((k) => (k === p.id ? 'misc' : k));
-  });
+  }, { undo: `„${p.name}“ entfernt${n ? `, ${n === 1 ? 'die Note zählt' : `die ${n} Noten zählen`} zu „Sonstiges“` : ''}` });
 }
 
 function othersList(s, i, e) {
@@ -328,6 +343,9 @@ function othersList(s, i, e) {
 function renderDetails(s) {
   const sportGf = s.area === AREA.SPORT && s.level === LEVEL.GF;
   const weights = s.level === LEVEL.LF || s.newLanguage ? '1 : 1' : '1 : 2';
+  const { profile, estimated } = toCoreProfile(state);
+  const series = subjectSeries(s, profile.subjects.find((x) => x.id === s.id)?.courses, estimated);
+  const shown = series.filter((p) => p.value !== null).length;
   return h('div', { class: 'stack' },
     h('button', {
       type: 'button', class: 'back',
@@ -341,7 +359,10 @@ function renderDetails(s) {
           + 'Daraus schätzt der Rechner die Halbjahrespunkte. Die Zeugnisnote legt deine Lehrkraft fest; '
           + 'sobald du sie einträgst, zählt sie.'),
       h('p', { class: 'muted small' }, 'Tipp auf eine eingetragene Note, um sie einem anderen Teil zuzuordnen, '
-        + 'zu ändern, anders zu gewichten (z. B. 0,5×) oder zu entfernen.')),
+        + 'zu ändern, anders zu gewichten (z. B. 0,5×) oder zu entfernen.'),
+      shown ? h('figure', { class: 'trend-figure subject-trend' },
+        trendChart(series, { title: `Verlauf ${s.name}`, values: true, height: 140 }),
+        h('figcaption', null, trendChange(series), trendLegend(series, 'geschätzt'))) : null),
     partsCard(s),
     // Neuestes Halbjahr zuerst: Einzelnoten trägt man meist fürs laufende Halbjahr ein.
     SEMESTERS.map((label, i) => (s.taken[i] ? semesterCard(s, i, label, sportGf) : null)).reverse(),

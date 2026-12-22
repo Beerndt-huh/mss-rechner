@@ -3,6 +3,7 @@
 import { h } from '../dom.js';
 import { state, update, demo } from '../store.js';
 import { examNumbers, newId } from '../state.js';
+import { progress, progressShort } from '../topics.js';
 import {
   examSlots, datedEntries, splitEntries, todayIso, daysBetween, parseDate, isTime, relativeDays, whenText, formatDate, formatTime,
   countdownText, buildIcs, ICS_NAME, MAX_DATES,
@@ -23,16 +24,23 @@ export function showDates() {
 const dayBadge = (days) => h('span', { class: 'countdown-days', 'aria-hidden': 'true' },
   days > 1 ? [h('strong', null, String(days)), h('span', null, 'Tage')] : h('strong', { class: 'word' }, relativeDays(days)));
 
+/** „7/12 Themen“ aus dem Lernplan, wenn die Prüfung ein Fach mit Themen hat. */
+function topicsOf(next) {
+  const s = next.exam ? state.subjects.find((x) => x.id === next.key.slice(2)) : null;
+  return s ? progressShort(progress(s)) : null;
+}
+
 function countdownHead(next) {
+  const topics = topicsOf(next);
   return h('span', { class: 'countdown-head' },
     dayBadge(next.days),
     h('span', { class: 'countdown-text' },
-      h('span', { class: 'sr-only' }, `${countdownText(next)}.`),
+      h('span', { class: 'sr-only' }, `${countdownText(next)}.`, topics ? ` Lernplan: ${topics} sitzen.` : ''),
       h('span', { class: 'countdown-kicker', 'aria-hidden': 'true' },
         `${next.exam ? 'Nächste Prüfung' : 'Nächster Termin'} ${relativeDays(next.days)}`),
       h('span', { class: 'countdown-what', 'aria-hidden': 'true' }, next.label),
       h('span', { class: 'countdown-when', 'aria-hidden': 'true' },
-        whenText(next), next.note ? ` · ${next.note}` : '')));
+        whenText(next), next.note ? ` · ${next.note}` : '', topics ? ` · ${topics}` : '')));
 }
 
 /**
@@ -63,7 +71,7 @@ export function countdown(variant) {
 }
 
 /** Zeichnet die Countdowns neu, ohne die Eingabefelder anzufassen (die behalten so den Fokus). */
-function refreshCountdowns() {
+export function refreshCountdowns() {
   for (const el of document.querySelectorAll('[data-countdown]')) el.replaceWith(countdown(el.dataset.countdown));
 }
 
@@ -129,7 +137,7 @@ export function datesCard() {
     const row = dateRow(key, e.name, null, { name: e.name });
     row.querySelector('.date-meta').append(h('button', {
       type: 'button', class: 'button danger small-button', 'aria-label': `${e.name} entfernen`,
-      onClick: () => update((st) => { delete st.dates[key]; }),
+      onClick: () => update((st) => { delete st.dates[key]; }, { undo: `Termin „${e.name}“ entfernt` }),
     }, 'Entfernen'));
     return row;
   });
