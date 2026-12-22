@@ -175,8 +175,8 @@ test('Kalenderdatei: ganztägig oder mit Uhrzeit, CRLF, Sonderzeichen maskiert, 
 
 // ---------- Sync ----------
 
-test('Sync: Format 4 wegen der Termine', () => {
-  assert.equal(DOC_VERSION, 4);
+test('Sync: Format 4 wegen der Termine (seitdem nur höher)', () => {
+  assert.ok(DOC_VERSION >= 4);
 });
 
 const doc = (state, t) => ({ state, stamps: stampChanges(emptyState(), state, emptyStamps(), t) });

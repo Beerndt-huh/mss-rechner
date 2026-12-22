@@ -28,6 +28,7 @@ Hosting: GitHub Pages. APK: dünne Android-WebView-Hülle, gebaut in GitHub Acti
 | 13 | „Wo lohnt sich Lernen?“ im Ergebnis: offene Kurse und Prüfungen nach ihrer Wirkung (+1/+3 Punkte → Abipunkte, mit echter Neuberechnung) sortiert, Ausprobieren ohne Speichern (`src/app/leverage.js`) | erledigt |
 | 14 | Prüfungstermine: Datum (Uhrzeit und Raum freiwillig) je Prüfung (schriftlich PF 1–3, mündlich PF 1–5) und eigene Termine unter „Noten“; Countdown zur nächsten Prüfung oben in „Noten“ und im „Ergebnis“ unter dem Abischnitt; Export als .ics-Kalenderdatei (`src/app/dates.js`, `src/app/views/datesCard.js`); Sync-Format 4 | erledigt |
 | 15 | „Mündliche Prüfung – lohnt sie sich?“ im Ergebnis: je schriftlichem Prüfungsfach ohne mündliches Ergebnis rechnet die App mündlich 0–15 mit dem echten Rechenweg durch und zeigt, ab wann es besser wird (mit Notenstufen), ab wann schlechter, ob es das Bestehen rettet oder kostet; Punkteleiste zum Antippen, Hinweis unter „Abiturprüfungen“; nichts gespeichert, kein neues Feld (`src/app/oral.js`, `src/app/views/oralCard.js`) | erledigt |
+| 15 | Lernplan unter „Noten“: Themen je Prüfungsfach selbst eintragen (Enter fügt hinzu, Antippen benennt um oder entfernt), Status offen → angefangen → sitzt per Antippen, Fortschritt je Fach („7 von 12 Themen sitzen“, Balken, nächste Prüfung); Countdown zeigt „7/12 Themen“; je Fach höchstens 60 Themen à 80 Zeichen, gespeichert im Fach (`subject.topics`), daher vom Sync je Fach mit abgeglichen (`src/app/topics.js`, `src/app/views/topicsCard.js`); Sync-Format 5 | erledigt |
 
 Die Phasen 2–4 hatten Vorrang (schriftliche Prüfungen Anfang 2027); Phase 4 kam vor Phase 3.
 
@@ -55,6 +56,7 @@ eine richtige Prognose.
 - `src/app/views/`: die vier Ansichten Fächer, Noten, Ergebnis, Mehr
 - `src/app/dates.js`: Prüfungstermine, Countdown und .ics-Datei (ohne DOM, getestet)
 - `src/app/target.js`: Zielrechner; `src/app/leverage.js`: „Wo lohnt sich Lernen?“; `src/app/oral.js`: „Mündliche Prüfung – lohnt sie sich?“; `src/app/backup.js`: Sicherung; `src/app/version.js`: wird bei der Veröffentlichung gestempelt
+- `src/app/topics.js`: Lernplan, Themen je Prüfungsfach (ohne DOM, getestet)
 - `src/app/sync/`: Sync (Code und Verschlüsselung, Zusammenführen, Ablauf, Anbindung); `server/`: Sync-Server
 - `android/`: WebView-Hülle; lädt die Seite aus den Assets unter `https://appassets.androidplatform.net/assets/web/`,
   `window.MssAndroid.saveFile` speichert Sicherungen, `saveCalendar` Kalenderdateien, die Dateiauswahl lädt sie; kein Service Worker in der App
