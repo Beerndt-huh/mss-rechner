@@ -16,7 +16,8 @@ Freiwillig. Die App läuft ohne Sync wie bisher und mit Sync auch offline; abgeg
 ## Zusammenführen
 
 Je Fach (mit Punkten, Einzelnoten und Prüfungen) gilt die neuere Änderung, ebenso je für Facharbeit, BLL,
-Einstellungen und Reihenfolge. Ändern zwei Geräte **dasselbe** Fach, bevor sie sich abgleichen, geht die ältere
+Einstellungen, Prüfungstermine (alle Termine zusammen, `state.dates`) und Reihenfolge. Termine eines Fachs, das
+beim Zusammenführen wegfällt, verwirft `normalize`. Ändern zwei Geräte **dasselbe** Fach, bevor sie sich abgleichen, geht die ältere
 der beiden Änderungen verloren. Gelöschte Fächer bleiben als Vermerk erhalten, damit sie nicht zurückkommen.
 
 Beim Verbinden ersetzt der Stand vom Server die Daten auf dem Gerät (nach Rückfrage). „Alle Daten löschen“
@@ -32,7 +33,8 @@ Benutzung und über den Knopf. Ein fremder Stand erscheint erst, wenn gerade nie
 - `server/worker.js` Server, `server/wrangler.jsonc` Konfiguration, `server/check.mjs` prüft einen laufenden Server
 - Der Server löscht ungenutzte Fächer nach 550 Tagen. Die Daten liegen in der EU (`JURISDICTION`).
 - Bekommt der Zustand der App neue Felder, muss `DOC_VERSION` in `engine.js` steigen. Ältere Apps gleichen dann
-  nicht mehr ab und bitten um ein Update, statt die neuen Felder zu verwerfen.
+  nicht mehr ab und bitten um ein Update, statt die neuen Felder zu verwerfen. Format 4 (Dezember 2026) kam mit
+  den Prüfungsterminen.
 
 ## Server einrichten (einmalig)
 

@@ -1,6 +1,6 @@
 # Datenschutz
 
-Stand: 16. Dezember 2026
+Stand: 22. Dezember 2026
 
 **Kurz:** Deine Fächer und Noten bleiben auf deinem Gerät. Nur wenn du den Sync einschaltest, liegt zusätzlich
 eine verschlüsselte Kopie auf einem Server. Lesen können sie nur Geräte, auf denen du deinen Code eingegeben hast.
@@ -8,8 +8,10 @@ Es gibt kein Konto, keine Werbung und keine Auswertung deines Verhaltens.
 
 ## Ohne Sync
 
-- Fächer, Noten und Einstellungen speichert die App im Speicher deines Browsers oder der Android-App.
-  „Alle Daten löschen“ unter „Mehr“ entfernt sie.
+- Fächer, Noten, Prüfungstermine und Einstellungen speichert die App im Speicher deines Browsers oder der
+  Android-App. „Alle Daten löschen“ unter „Mehr“ entfernt sie.
+- „In Kalender eintragen“ erzeugt eine Kalenderdatei auf deinem Gerät. Was du damit machst, etwa sie in einen
+  Online-Kalender übernehmen, entscheidest du; die App überträgt dabei nichts.
 - Eine Notenübersicht aus Notan (PDF), die du übernimmst, liest die App nur auf dem Gerät. Die Datei wird nicht
   gespeichert und nicht übertragen.
 - Auf Android kann die Datensicherung des Systems die App-Daten in dein Google-Konto übernehmen. Das steuerst du
@@ -21,7 +23,7 @@ Es gibt kein Konto, keine Werbung und keine Auswertung deines Verhaltens.
 
 Der Sync ist aus, bis du ihn unter „Mehr“ einrichtest oder einen Code eingibst.
 
-- **Was auf dem Server liegt:** deine Fächer, Noten und Einstellungen, auf deinem Gerät verschlüsselt; eine
+- **Was auf dem Server liegt:** deine Fächer, Noten, Prüfungstermine und Einstellungen, auf deinem Gerät verschlüsselt; eine
   zufällige Nummer; ein Hash des Zugangsschlüssels; ein Zähler; das Datum der letzten Nutzung. Der Code und der
   Schlüssel zum Entschlüsseln werden nie übertragen.
 - **Was technisch anfällt:** Der Server läuft bei Cloudflare (Cloudflare, Inc., USA). Cloudflare verarbeitet
