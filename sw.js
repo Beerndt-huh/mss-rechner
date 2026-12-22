@@ -33,6 +33,8 @@ const FILES = [
   './src/app/sync/merge.js',
   './src/app/target.js',
   './src/app/topics.js',
+  './src/app/toast.js',
+  './src/app/undo.js',
   './src/app/version.js',
   './src/app/views/datesCard.js',
   './src/app/views/grades.js',

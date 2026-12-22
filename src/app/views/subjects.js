@@ -158,7 +158,7 @@ function removeSubject(s) {
     if (st.bll?.subjectId === s.id) st.bll = null;
     delete st.exams[s.id];
     dropSubjectDates(st.dates, s.id);
-  });
+  }, { undo: `${s.name} entfernt` });
 }
 
 function addSubject() {
@@ -209,7 +209,7 @@ function workCard(key, title, text) {
     'aria-label': `${title}: Fach`,
     onChange: (e) => update((st) => {
       st[key] = e.target.value ? { subjectId: e.target.value, points: st[key]?.points ?? null } : null;
-    }),
+    }, { undo: e.target.value ? null : `${title} entfernt` }),
   },
     h('option', { value: '' }, 'keine'),
     state.subjects.map((s) => h('option', { value: s.id }, s.name)),

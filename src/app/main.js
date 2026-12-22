@@ -1,5 +1,6 @@
 import { h, icon } from './dom.js';
-import { subscribe, demo, askPersistence } from './store.js';
+import { subscribe, demo, askPersistence, onUndo, undo } from './store.js';
+import { showToast, hideToast } from './toast.js';
 import { renderSubjects } from './views/subjects.js';
 import { renderGrades } from './views/grades.js';
 import { renderResults } from './views/results.js';
@@ -42,6 +43,26 @@ if (demo) {
 }
 
 window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
+
+// Rückgängig: nach einer benannten Änderung eine Meldung mit Taste; Strg+Z (⌘Z) geht auch,
+// außer in Eingabefeldern, wo es das Getippte zurücknimmt.
+let offer = null;
+onUndo(({ entry, undone }) => {
+  if (undone) {
+    offer = null;
+    showToast(`Rückgängig gemacht: ${entry.label}`, { duration: 3000 });
+  } else if (entry) {
+    offer = showToast(entry.label, { action: 'Rückgängig', onAction: undo });
+  } else if (offer) {
+    hideToast(offer); // verfallen, etwa weil seitdem etwas anderes geändert wurde
+    offer = null;
+  }
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key?.toLowerCase() !== 'z' || !(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey) return;
+  if (e.target.closest?.('input, textarea, select, [contenteditable]')) return;
+  if (undo()) e.preventDefault();
+});
 subscribe(render);
 render();
 askPersistence();

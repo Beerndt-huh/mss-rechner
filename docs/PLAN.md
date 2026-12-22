@@ -29,6 +29,7 @@ Hosting: GitHub Pages. APK: dünne Android-WebView-Hülle, gebaut in GitHub Acti
 | 14 | Prüfungstermine: Datum (Uhrzeit und Raum freiwillig) je Prüfung (schriftlich PF 1–3, mündlich PF 1–5) und eigene Termine unter „Noten“; Countdown zur nächsten Prüfung oben in „Noten“ und im „Ergebnis“ unter dem Abischnitt; Export als .ics-Kalenderdatei (`src/app/dates.js`, `src/app/views/datesCard.js`); Sync-Format 4 | erledigt |
 | 15 | „Mündliche Prüfung – lohnt sie sich?“ im Ergebnis: je schriftlichem Prüfungsfach ohne mündliches Ergebnis rechnet die App mündlich 0–15 mit dem echten Rechenweg durch und zeigt, ab wann es besser wird (mit Notenstufen), ab wann schlechter, ob es das Bestehen rettet oder kostet; Punkteleiste zum Antippen, Hinweis unter „Abiturprüfungen“; nichts gespeichert, kein neues Feld (`src/app/oral.js`, `src/app/views/oralCard.js`) | erledigt |
 | 15 | Lernplan unter „Noten“: Themen je Prüfungsfach selbst eintragen (Enter fügt hinzu, Antippen benennt um oder entfernt), Status offen → angefangen → sitzt per Antippen, Fortschritt je Fach („7 von 12 Themen sitzen“, Balken, nächste Prüfung); Countdown zeigt „7/12 Themen“; je Fach höchstens 60 Themen à 80 Zeichen, gespeichert im Fach (`subject.topics`), daher vom Sync je Fach mit abgeglichen (`src/app/topics.js`, `src/app/views/topicsCard.js`); Sync-Format 5 | erledigt |
+| 15 | Rückgängig: Nach Entfernen (Note, Fach, Teil, eigener Termin, Facharbeit/BLL), Sicherung laden, Notan-Übernahme und „Alle Daten löschen“ erscheint unten eine Meldung mit „Rückgängig“ (7 s, bleibt unter Zeiger/Fokus; auch Strg+Z). Verlauf nur im Speicher (`src/app/undo.js`, `src/app/toast.js`, `update`/`replace` mit `{ undo }` in `store.js`); gilt nur, solange seitdem nichts anderes geändert wurde, ein Stand vom Sync beendet ihn; das Rückgängig wird gespeichert und abgeglichen wie eine Änderung. Nachfragen beim Entfernen einer Note oder eines Teils entfallen | erledigt |
 
 Die Phasen 2–4 hatten Vorrang (schriftliche Prüfungen Anfang 2027); Phase 4 kam vor Phase 3.
 
@@ -52,7 +53,7 @@ eine richtige Prognose.
 - `index.html`, `styles.css`, `manifest.webmanifest`, `sw.js` (offline), `icons/`
 - `src/app/state.js`: Zustand, Laden/Prüfen gespeicherter Daten, Umwandlung für den Rechenkern (ohne DOM, getestet)
 - `src/app/evaluate.js`: alles für die Ergebnis-Ansicht (ohne DOM, getestet)
-- `src/app/store.js`: Speichern in `localStorage`; `?demo` lädt Beispieldaten und speichert nichts
+- `src/app/store.js`: Speichern in `localStorage`; `?demo` lädt Beispieldaten und speichert nichts; benannte Änderungen (`{ undo: '…' }`) lassen sich rückgängig machen (`src/app/undo.js`, Meldung in `src/app/toast.js`)
 - `src/app/views/`: die vier Ansichten Fächer, Noten, Ergebnis, Mehr
 - `src/app/dates.js`: Prüfungstermine, Countdown und .ics-Datei (ohne DOM, getestet)
 - `src/app/target.js`: Zielrechner; `src/app/leverage.js`: „Wo lohnt sich Lernen?“; `src/app/oral.js`: „Mündliche Prüfung – lohnt sie sich?“; `src/app/backup.js`: Sicherung; `src/app/version.js`: wird bei der Veröffentlichung gestempelt

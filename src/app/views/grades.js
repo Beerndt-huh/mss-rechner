@@ -59,7 +59,8 @@ function gradeEditor(s, i, list) {
       type: 'button', class: 'button danger small-button',
       onClick: () => {
         picked = null;
-        update(() => { d[list].splice(k, 1); weightsOf(d, list).splice(k, 1); if (list === 'others') d.kinds.splice(k, 1); });
+        update(() => { d[list].splice(k, 1); weightsOf(d, list).splice(k, 1); if (list === 'others') d.kinds.splice(k, 1); },
+          { undo: `Note in ${s.name} entfernt` });
       },
     }, 'Entfernen'),
     h('button', { type: 'button', class: 'button secondary small-button', onClick: close }, 'Fertig'));
@@ -279,12 +280,12 @@ function partsCard(s) {
 
 function removePart(s, p) {
   const n = s.details.reduce((a, d) => a + d.kinds.filter((k) => k === p.id).length, 0);
-  if (n && !confirm(`„${p.name}“ entfernen? ${n === 1 ? 'Die Note kommt' : `Die ${n} Noten kommen`} zu „Sonstiges“.`)) return;
+  // Ohne Nachfrage: Die Meldung danach bietet „Rückgängig“ an.
   update(() => {
     s.otherParts = s.otherParts.filter((x) => x.id !== p.id);
     delete s.otherWeights[p.id];
     for (const d of s.details) d.kinds = d.kinds.map((k) => (k === p.id ? 'misc' : k));
-  });
+  }, { undo: `„${p.name}“ entfernt${n ? `, ${n === 1 ? 'die Note zählt' : `die ${n} Noten zählen`} zu „Sonstiges“` : ''}` });
 }
 
 function othersList(s, i, e) {

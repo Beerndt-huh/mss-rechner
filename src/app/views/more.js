@@ -69,7 +69,7 @@ async function loadBackup(input) {
     const n = next.subjects.length;
     if (!confirm(`Sicherung mit ${n} ${n === 1 ? 'Fach' : 'Fächern'} laden? Deine jetzigen Daten werden ersetzt${syncActive() ? ', auch auf deinen verbundenen Geräten' : ''}.`)) return;
     message = { text: 'Sicherung geladen.', ok: true };
-    replace(next);
+    replace(next, { undo: 'Sicherung geladen' });
   } catch (e) {
     say(e.message, false);
   }
@@ -99,11 +99,11 @@ function backupCard() {
       h('button', {
         type: 'button', class: 'button danger',
         onClick: () => {
-          if (!confirm(`Alle Fächer und Noten auf diesem Gerät löschen? Das lässt sich nicht rückgängig machen.${syncActive()
+          if (!confirm(`Alle Fächer und Noten auf diesem Gerät löschen? Rückgängig machen kannst du das nur direkt danach.${syncActive()
             ? ' Das Gerät wird dabei vom Sync getrennt; die anderen Geräte und die Kopie auf dem Server behalten die Daten.' : ''}`)) return;
           sync?.disconnect(); // vor dem Löschen, sonst würden die Fächer überall gelöscht
           message = { text: 'Alle Daten gelöscht.', ok: true };
-          replace(emptyState());
+          replace(emptyState(), { undo: 'Alle Daten gelöscht' });
         },
       }, 'Alle Daten löschen')),
   );

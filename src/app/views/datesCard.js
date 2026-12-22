@@ -137,7 +137,7 @@ export function datesCard() {
     const row = dateRow(key, e.name, null, { name: e.name });
     row.querySelector('.date-meta').append(h('button', {
       type: 'button', class: 'button danger small-button', 'aria-label': `${e.name} entfernen`,
-      onClick: () => update((st) => { delete st.dates[key]; }),
+      onClick: () => update((st) => { delete st.dates[key]; }, { undo: `Termin „${e.name}“ entfernt` }),
     }, 'Entfernen'));
     return row;
   });
