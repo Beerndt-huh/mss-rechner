@@ -45,3 +45,17 @@ export function icon(d) {
   svg.append(path);
   return svg;
 }
+
+/** Wie h(), aber für SVG-Elemente (Diagramme): svg('circle', { cx, cy, r }). */
+export function svg(tag, props, ...children) {
+  const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [k, v] of Object.entries(props ?? {})) {
+    if (v === null || v === undefined || v === false) continue;
+    el.setAttribute(k, v === true ? '' : String(v));
+  }
+  for (const c of children.flat(Infinity)) {
+    if (c === null || c === undefined || c === false) continue;
+    el.append(c instanceof Node ? c : String(c));
+  }
+  return el;
+}

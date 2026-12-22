@@ -27,6 +27,7 @@ Hosting: GitHub Pages. APK: dünne Android-WebView-Hülle, gebaut in GitHub Acti
 | 12 | „Was brauche ich?“ je Halbjahr ohne Zeugnispunkte: Ziel (1–15 P., Vorgabe Schätzung + 1, nur im Speicher) wählen; die App zeigt die nötige Punktzahl der nächsten Kursarbeit und der nächsten anderen Leistung (bei Gewichten je Teil), „schon sicher“ oder „nicht erreichbar“ (`src/core/needed.js`) | erledigt |
 | 13 | „Wo lohnt sich Lernen?“ im Ergebnis: offene Kurse und Prüfungen nach ihrer Wirkung (+1/+3 Punkte → Abipunkte, mit echter Neuberechnung) sortiert, Ausprobieren ohne Speichern (`src/app/leverage.js`) | erledigt |
 | 14 | Prüfungstermine: Datum (Uhrzeit und Raum freiwillig) je Prüfung (schriftlich PF 1–3, mündlich PF 1–5) und eigene Termine unter „Noten“; Countdown zur nächsten Prüfung oben in „Noten“ und im „Ergebnis“ unter dem Abischnitt; Export als .ics-Kalenderdatei (`src/app/dates.js`, `src/app/views/datesCard.js`); Sync-Format 4 | erledigt |
+| 15 | Notenverlauf: Liniendiagramm (selbst gezeichnetes SVG) des Schnitts je Halbjahr im Ergebnis, mit „alle Kurse / nur eingebrachte“, Punkte- und Notenachse und Unterkurs-Band; Verlauf je Fach in den Einzelnoten und als kleine Linie in der Punktetabelle (nur auf breiten Bildschirmen). Schätzungen hohl und gestrichelt, Werte als Text für Screenreader (`src/app/chart.js`, `src/app/views/trendChart.js`) | erledigt |
 
 Die Phasen 2–4 hatten Vorrang (schriftliche Prüfungen Anfang 2027); Phase 4 kam vor Phase 3.
 
@@ -53,6 +54,7 @@ eine richtige Prognose.
 - `src/app/store.js`: Speichern in `localStorage`; `?demo` lädt Beispieldaten und speichert nichts
 - `src/app/views/`: die vier Ansichten Fächer, Noten, Ergebnis, Mehr
 - `src/app/dates.js`: Prüfungstermine, Countdown und .ics-Datei (ohne DOM, getestet)
+- `src/app/chart.js`: Notenverlauf (Daten, Geometrie, Screenreader-Text; ohne DOM, getestet), gezeichnet in `src/app/views/trendChart.js`
 - `src/app/target.js`: Zielrechner; `src/app/leverage.js`: „Wo lohnt sich Lernen?“; `src/app/backup.js`: Sicherung; `src/app/version.js`: wird bei der Veröffentlichung gestempelt
 - `src/app/sync/`: Sync (Code und Verschlüsselung, Zusammenführen, Ablauf, Anbindung); `server/`: Sync-Server
 - `android/`: WebView-Hülle; lädt die Seite aus den Assets unter `https://appassets.androidplatform.net/assets/web/`,

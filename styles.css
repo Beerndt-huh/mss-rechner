@@ -499,3 +499,43 @@ label.button { text-align: center; }
   .date-add input[type="text"] { grid-column: 1 / -1; }
   .date-list li { grid-template-columns: 6.2rem 1fr auto; }
 }
+
+/* Notenverlauf */
+.trend { display: block; width: 100%; height: auto; color: var(--accent); overflow: visible; font-variant-numeric: tabular-nums; }
+.trend text { font-family: inherit; }
+.trend-low { fill: var(--warn-soft); }
+@media (prefers-color-scheme: dark) { .trend-low { opacity: 0.6; } }
+.trend-low-label { fill: var(--warn); font-size: 9px; font-weight: 600; opacity: 0.8; }
+.trend-grid { stroke: var(--line); stroke-width: 1; }
+.trend-base { stroke: var(--muted); stroke-width: 1; opacity: 0.6; }
+.trend-tick { fill: var(--muted); font-size: 10px; }
+.trend-head { fill: var(--muted); font-size: 9px; font-weight: 600; }
+.trend-line { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.trend .est { color: var(--muted); font-style: normal; } /* Schätzungen grau wie sonst in der App, dazu gestrichelt und hohl */
+.trend-line.est { stroke-dasharray: 4 5; }
+.trend-hit { fill: transparent; }
+.trend-dot { fill: currentColor; stroke: var(--card); stroke-width: 2; }
+.trend-point.est .trend-dot { fill: var(--card); stroke: currentColor; stroke-width: 2; }
+.trend-value { fill: var(--text); font-size: 11px; font-weight: 650; }
+.trend-point.est .trend-value { fill: var(--muted); font-style: italic; font-weight: 500; }
+.trend-figure { margin: 8px 0 4px; }
+.trend-figure figcaption { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 14px; }
+.trend-change { margin: 6px 0 0; }
+.trend-legend { margin: 6px 0 0; }
+.trend.legend-dot { display: inline-block; width: 12px; vertical-align: -1px; overflow: visible; }
+.trend.legend-dot .trend-dot { stroke-width: 1.5; }
+.trend-split { display: grid; gap: 8px; }
+@media (min-width: 700px) {
+  .trend-split { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 24px; align-items: center; }
+}
+.subject-trend { max-width: 440px; }
+.grades .trend-col { display: none; }
+.trend.spark { display: inline-block; width: 72px; vertical-align: middle; }
+.spark .trend-line { stroke-width: 1.75; }
+.spark .trend-line.est { stroke-dasharray: 3 3; }
+.spark .trend-dot { stroke-width: 1; }
+.spark .trend-point.est .trend-dot { stroke-width: 1.5; }
+@media (min-width: 640px) {
+  .grades .trend-col { display: table-cell; padding: 6px 16px 6px 4px; text-align: right; }
+}
+.trend-value, .trend-low-label { paint-order: stroke; stroke: var(--card); stroke-width: 3px; stroke-linejoin: round; }
