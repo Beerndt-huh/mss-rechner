@@ -83,6 +83,7 @@ a { color: var(--accent); }
 
 main { max-width: 640px; margin: 0 auto; padding: 4px 12px; }
 .stack { display: grid; gap: 12px; }
+.stack > * { min-width: 0; } /* sonst wächst eine Karte mit breitem Inhalt über den Bildschirm hinaus */
 
 .card {
   background: var(--card);
@@ -97,6 +98,8 @@ main { max-width: 640px; margin: 0 auto; padding: 4px 12px; }
 .muted-card { background: transparent; box-shadow: none; border: 1px dashed var(--line); }
 
 .muted { color: var(--muted); }
+/* Wörter ohne Leerzeichen (lange Fachnamen, Dateinamen) umbrechen statt über den Rand zu laufen */
+.card, .toast, .banner { overflow-wrap: break-word; }
 .small { font-size: 0.875rem; }
 .warn { color: var(--warn); background: var(--warn-soft); padding: 8px 12px; border-radius: var(--radius-sm); }
 .note { color: var(--muted); border-left: 3px solid var(--accent); padding-left: 10px; }
@@ -169,11 +172,13 @@ input.bad { border-color: var(--danger); background: color-mix(in srgb, var(--da
 .button:disabled { opacity: 0.5; cursor: default; }
 
 .import-cols, .import-subjects { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
-.import-cols li { display: grid; grid-template-columns: 3rem 1fr; gap: 8px; align-items: center; }
-.import-subjects li { display: grid; gap: 2px; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+.import-cols li { display: grid; grid-template-columns: 3rem minmax(0, 1fr); gap: 8px; align-items: center; }
+.import-subjects li { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+.import-subjects .row { flex-wrap: wrap; } /* Auswahl unter den Namen, wenn beides nicht in eine Zeile passt */
+.import-subjects .row > span { min-width: 0; overflow-wrap: anywhere; }
 .import-subjects li:last-child { border-bottom: 0; }
 .import-subjects .badge { margin-left: 6px; }
-.import-area { width: auto; max-width: 55%; min-height: 36px; padding: 6px 8px; font-size: 0.875rem; }
+.import-area { width: auto; max-width: 55%; min-height: 36px; padding: 6px 8px; font-size: 1rem; } /* unter 16px zoomt iOS beim Antippen */
 .import-area.guessed { border-color: var(--warn); }
 
 /* Checkliste */
@@ -202,7 +207,7 @@ input.bad { border-color: var(--danger); background: color-mix(in srgb, var(--da
   min-width: 3.4rem; text-align: right; font-size: 0.8rem; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap;
 }
 .subject-avg b { color: var(--text); font-weight: 650; font-size: 0.9rem; }
-.subject-head .subject-name { flex: 1; font-weight: 500; }
+.subject-head .subject-name { flex: 1; min-width: 0; overflow-wrap: anywhere; font-weight: 500; }
 .chevron { color: var(--muted); font-size: 1.3rem; line-height: 1; transition: transform 0.15s; }
 .subject.open .chevron { transform: rotate(90deg); }
 .editor { padding: 0 6px 12px; }
@@ -224,6 +229,16 @@ table { border-collapse: collapse; width: 100%; }
 .grades th[scope="row"] { text-align: left; padding-left: 16px; max-width: 7.5rem; }
 .grades th[scope="row"] .subject-name {
   display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500;
+  max-width: 7.5rem; /* max-width an der Zelle selbst ignorieren Browser in Tabellen */
+}
+@media (max-width: 400px) {
+  .grades th[scope="row"], .grades thead th:first-child { padding-left: 12px; }
+  .grades th[scope="row"] .subject-name { max-width: 6rem; }
+  .grades td.avg, .grades thead th:last-child { padding-right: 10px; }
+  .grades input.points { width: 2.4rem; }
+}
+@media (max-width: 340px) {
+  .grades th[scope="row"] .subject-name { max-width: 5rem; }
 }
 .grades tr.lf th[scope="row"] { background: linear-gradient(var(--accent), var(--accent)) left center / 3px 70% no-repeat; }
 .grades td.off { color: var(--muted); }
@@ -284,6 +299,7 @@ input.points::placeholder { color: var(--muted); opacity: 0.55; font-weight: 400
 .hero-result, .card.hero { background: linear-gradient(160deg, var(--hero-from), var(--hero-to)); }
 .hero-result h2 { color: var(--accent); font-size: 0.95rem; }
 .grade { font-size: 4rem; font-weight: 800; letter-spacing: -0.04em; line-height: 1; margin: 6px 0 4px; font-variant-numeric: tabular-nums; }
+.grade.failed { font-size: 2.5rem; } /* „nicht bestanden“ passt sonst nicht auf schmale Handys */
 .grade-sub { margin: 0 0 6px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .grade-progress { margin: 14px 0 6px; }
 .grade-progress .bar { height: 10px; border-radius: 999px; background: color-mix(in srgb, var(--accent) 16%, var(--card)); overflow: hidden; }
@@ -317,6 +333,7 @@ h3 { font-size: 0.95rem; margin: 2px 0 4px; }
 .exams td:last-child, .exams thead th:last-child { padding-right: 0; min-width: 2.4rem; }
 .exams thead th { font-size: 0.75rem; color: var(--muted); font-weight: 600; border-top: 0; }
 .exams th[scope="row"], .exams thead th:first-child { text-align: left; font-weight: 500; }
+.exams th[scope="row"] { hyphens: auto; -webkit-hyphens: auto; } /* lange Fachnamen trennen statt die Tabelle zu verbreitern */
 .exams tfoot th, .exams tfoot td { border-top: 2px solid var(--line); font-weight: 700; }
 .est { color: var(--muted); font-style: italic; }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; color: var(--muted); }
@@ -377,13 +394,14 @@ details.parts summary::-webkit-details-marker { display: none; }
 .parts-title::after { content: ' ›'; color: var(--muted); }
 details.parts[open] .parts-title::after { content: ' ⌄'; }
 .weights { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 6px; }
-.weights li { display: grid; grid-template-columns: 1fr auto 6.5rem; gap: 8px; align-items: center; }
+.weights li { display: grid; grid-template-columns: minmax(0, 1fr) auto 6.5rem; gap: 8px; align-items: center; }
+.weights label { overflow-wrap: anywhere; }
 .weight { white-space: nowrap; color: var(--muted); }
-.part-group { margin: 6px 0 10px; display: grid; gap: 6px; }
+.part-group { margin: 6px 0 10px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
 .part-head { color: var(--muted); }
 .part-head strong { color: var(--text); }
-.part-select { width: auto; flex: 1 1 8rem; font-size: 16px; }
-.weight-select { width: auto; flex: 1 1 7rem; font-size: 16px; }
+.part-select { width: auto; flex: 1 1 8rem; min-width: 0; max-width: 100%; font-size: 16px; }
+.weight-select { width: auto; flex: 1 1 7rem; min-width: 0; max-width: 100%; font-size: 16px; }
 .zeugnis { border-top: 1px solid var(--line); padding-top: 10px; margin-top: 4px; font-weight: 600; }
 
 /* Zielrechner */
@@ -421,7 +439,7 @@ label.button { text-align: center; }
   border: 0; background: transparent; padding: 10px 12px; min-height: 52px; text-align: left; cursor: pointer;
 }
 .lever-main { display: grid; gap: 2px; min-width: 0; }
-.lever-name { font-weight: 600; }
+.lever-name { font-weight: 600; overflow-wrap: anywhere; }
 .lever-sub { font-size: 0.8rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; }
 .lever-badge { font-size: 0.75rem; }
 .lever-gain { display: grid; justify-items: end; gap: 1px; white-space: nowrap; font-size: 0.875rem; font-variant-numeric: tabular-nums; }
@@ -483,7 +501,7 @@ label.button { text-align: center; }
 .date-meta:empty { display: none; }
 .date-extra { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(6.5rem, 9rem) 1fr; gap: 6px; }
 .date-row.empty .date-extra { display: none; }
-.date-name { font-weight: 500; }
+.date-name { min-width: 0; overflow-wrap: anywhere; font-weight: 500; }
 .date-meta .button.danger { padding: 2px 4px; font-size: 0.8rem; }
 .date-add { display: grid; grid-template-columns: 1fr minmax(8.5rem, 11rem) auto; gap: 6px; margin-top: 8px; }
 .dates input[type="date"], .dates input[type="time"] {
@@ -495,23 +513,30 @@ label.button { text-align: center; }
 .dates input.bad { border-color: var(--danger); }
 .dates-actions { margin-top: 14px; }
 @media (max-width: 420px) {
+  /* Sonst wächst das Datumsfeld zuerst auf 11rem, und der Name daneben wird zerquetscht */
+  .date-row { grid-template-columns: minmax(0, 1fr) 9.5rem; }
   .date-add { grid-template-columns: 1fr auto; }
   .date-add input[type="text"] { grid-column: 1 / -1; }
   .date-list li { grid-template-columns: 6.2rem 1fr auto; }
+}
+@media (max-width: 340px) {
+  .date-row { grid-template-columns: minmax(0, 1fr); }
+  .weights li { grid-template-columns: minmax(0, 1fr) auto 5.25rem; } /* mehr Platz für lange eigene Teile */
 }
 
 /* Termine aus dem Schulplan */
 .school-dates { margin: 12px 0; padding: 10px 12px; border-radius: 10px; background: var(--accent-soft); }
 .school-dates .school-head { margin: 0 0 6px; font-weight: 600; }
-.school-dates .school-select { width: auto; flex: 1 1 12rem; font-size: 16px; background: var(--card); }
+.school-dates .school-select { width: auto; flex: 1 1 12rem; min-width: 0; max-width: 100%; font-size: 16px; background: var(--card); }
 .school-dates p.small { margin: 6px 0 0; }
 /* Mündliche Prüfung */
 .oral.rescue { box-shadow: var(--shadow), 0 0 0 2px var(--accent); }
 .oral-alert { background: var(--accent); color: var(--accent-text); padding: 10px 12px; border-radius: var(--radius-sm); }
 .oral-list { display: grid; gap: 10px; margin: 12px 0 4px; }
+.oral-list > * { min-width: 0; }
 .oral-subject { background: var(--field); border-radius: 12px; padding: 10px 12px 4px; }
 .oral-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-.oral-name { display: flex; gap: 8px; align-items: baseline; font-weight: 650; min-width: 0; }
+.oral-name { display: flex; gap: 8px; align-items: baseline; font-weight: 650; min-width: 0; overflow-wrap: anywhere; }
 .oral-written { font-size: 0.8rem; color: var(--muted); white-space: nowrap; }
 .oral-written strong { color: var(--text); font-size: 0.95rem; font-variant-numeric: tabular-nums; }
 .oral-sum { list-style: none; padding: 0; margin: 6px 0 8px; display: grid; gap: 3px; font-size: 0.875rem; }
